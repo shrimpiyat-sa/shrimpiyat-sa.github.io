@@ -70,7 +70,8 @@ body.home header .lg{visibility:hidden}
 .it .ph img{width:86%;filter:drop-shadow(0 8px 10px #0002)}
 .it h3{margin:6px 0 0;font-size:16px;font-weight:800;line-height:1.25}
 .it .e{font:600 11px Poppins,sans-serif;color:var(--mute)}
-.pills{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.pills{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.pr,.kc{display:inline-flex;align-items:center;line-height:1.15}
 .pr{background:var(--ink);color:#fff;border-radius:99px;padding:2px 12px;font-weight:800;font-size:14px}
 .kc{border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:2px 10px;font-weight:600;font-size:13px}
 .add{position:absolute;top:8px;inset-inline-start:8px;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--yel);display:grid;place-items:center;font:700 22px/1 Poppins}
@@ -87,20 +88,21 @@ body.home header .lg{visibility:hidden}
 .info h1{font-size:clamp(34px,6.4vw,74px);line-height:1.02;font-weight:900;margin:0}
 .info .e{font:700 clamp(14px,1.8vw,20px) Poppins,sans-serif;margin-top:8px;opacity:.75}
 .info .pills{justify-content:flex-start;margin-top:16px}
-.info .pr{font-size:18px;padding:5px 18px}.info .kc{font-size:15px;padding:4px 14px}
+.info .pr{font-size:18px;height:40px;padding:0 18px}.info .kc{font-size:15px;height:40px;padding:0 16px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .btn{height:52px;border-radius:99px;padding:0 24px;font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:8px}
 .btn.k{background:var(--ink);color:#fff}
 .btn.o{border:2px solid var(--ink);background:#ffffff80}
 .pic{position:relative;height:min(62vh,600px);display:grid;place-items:center}
-.pic>img{max-height:100%;width:auto;max-width:100%;filter:drop-shadow(0 26px 26px #0000003a)}
-.pic>img.spin{animation:pop 1s cubic-bezier(.2,1.1,.4,1)}
-.pic>img.flo{animation:rise .7s cubic-bezier(.2,1.3,.4,1)}
+.pw{position:absolute;inset:0;filter:drop-shadow(0 22px 22px #00000038);pointer-events:none}
+.pw>img{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:84%;max-height:90%}
+.pw>img.spin{animation:pop 1s cubic-bezier(.2,1.1,.4,1)}
+.pw>img.flo{animation:rise .7s cubic-bezier(.2,1.3,.4,1)}
 @keyframes pop{from{opacity:0;transform:scale(.55) rotate(-220deg)}}
 @keyframes rot{to{transform:rotate(360deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(50px) scale(.85)}}
 @keyframes flo{to{transform:translateY(-12px)}}
-.pic.exp>img{opacity:0;transform:scale(.5);transition:.35s}
+.pic.exp .pw>img{opacity:0;transform:scale(.5);transition:.35s}
 .layers{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:2px;pointer-events:none}
 .ly{display:grid;grid-template-columns:minmax(0,1fr) 1.2fr;align-items:center;gap:10px;opacity:0;transform:translateY(-40px);transition:.5s cubic-bezier(.2,1.2,.4,1)}
 .pic.exp .ly{opacity:1;transform:none}
@@ -110,7 +112,7 @@ body.home header .lg{visibility:hidden}
 .rail{display:flex;flex-direction:column;gap:6px;padding:12px 8px;overflow-y:auto;scrollbar-width:none;align-items:center}
 .rail::-webkit-scrollbar{display:none}
 .rail button{width:62px;height:62px;border-radius:50%;flex:none;display:grid;place-items:center;transition:.2s;opacity:.6}
-.rail button img{width:54px}
+.rail button img{width:54px;height:54px;object-fit:contain}
 .rail button.on{opacity:1;background:#ffffff90;box-shadow:0 0 0 2px var(--ink);scale:1.08}
 .nav{display:flex;justify-content:center;gap:10px}
 .nav button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:700 20px Poppins}
@@ -182,7 +184,6 @@ body.home header .lg{visibility:hidden}
   <img class="lg" src="logo.png" alt="شرمبيات" id="goHome">
   <button class="ib" id="bSearch" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg></button>
   <button class="ib" id="bGrid" aria-label="المنيو كامل"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></button>
-  <button class="ib" id="bCart" aria-label="طلبي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l-1.3 12H6.3z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span class="cnt" id="cnt"></span></button>
   <button class="ib lang" id="bLang">EN</button>
 </header>
 
@@ -209,23 +210,22 @@ body.home header .lg{visibility:hidden}
 <div id="item"></div>
 
 <div class="sheet" id="sheet"><div class="sb" id="sheetIn"></div></div>
-<button class="cartbar" id="cartbar"><b id="cbt"></b><span id="cbs"></span></button>
 <div class="toast" id="toast"></div>
 
 <script>
 {
 // spelling of "shrimp" as printed on the menu; change to "شرمب" in one place if needed
 const SH = 'شريمب';
-const WATER = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400"><rect x="78" y="10" width="44" height="34" rx="6" fill="#141414"/><path d="M70 50h60v28c22 14 36 34 36 62v226a24 24 0 01-24 24H58a24 24 0 01-24-24V140c0-28 14-48 36-62z" fill="#cfeaf6" stroke="#141414" stroke-width="10"/><rect x="34" y="200" width="132" height="70" fill="#fff" stroke="#141414" stroke-width="10"/><path d="M70 235h60" stroke="#f7c943" stroke-width="16" stroke-linecap="round"/></svg>')}`;
+const WATER = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400" width="200" height="400"><rect x="78" y="10" width="44" height="34" rx="6" fill="#141414"/><path d="M70 50h60v28c22 14 36 34 36 62v226a24 24 0 01-24 24H58a24 24 0 01-24-24V140c0-28 14-48 36-62z" fill="#cfeaf6" stroke="#141414" stroke-width="10"/><rect x="34" y="200" width="132" height="70" fill="#fff" stroke="#141414" stroke-width="10"/><path d="M70 235h60" stroke="#f7c943" stroke-width="16" stroke-linecap="round"/></svg>')}`;
 
 const T = {
  ar:{unsure:'محتار؟ خلّنا نختار لك',items:'أصناف',add:'أضفه لطلبي',inside:'وش داخله؟',back:'رجّع الطبق',sar:'ريال',cal:'سعرة',
-   added:'انضاف لطلبك',complete:'كمّلها',completeSub:'تبي معه شي؟',noThanks:'لا، كذا تمام',myOrder:'طلبي',empty:'طلبك فاضي. اختر شي من المنيو.',
+   added:'انضاف لطلبك',complete:'كمّلها',completeSub:'يمشي معه:',noThanks:'تمام',myOrder:'طلبي',empty:'طلبك فاضي. اختر شي من المنيو.',
    total:'المجموع',kcal:'السعرات',ready:'طلبك جاهز',readySub:'ورّ هذي الشاشة للكاشير',clear:'امسح الطلب',searchPh:'وش تدوّر؟',
    noRes:'ما لقينا شي بهالاسم',show:'شوف الطبق',again:'مرة ثانية',picking:'نختار لك...',picked:'اخترنا لك',allMenu:'المنيو كامل',view:'شوف طلبك',
    dailyNote:'يحتاج البالغون إلى 2000 سعرة حرارية في المتوسط يومياً',ind:'ح'},
  en:{unsure:"Can't decide? Let us pick",items:'items',add:'Add to my order',inside:"What's inside?",back:'Back to the dish',sar:'SAR',cal:'kcal',
-   added:'Added to your order',complete:'Complete it',completeSub:'Anything with it?',noThanks:"No, I'm good",myOrder:'My order',empty:'Your order is empty. Pick something from the menu.',
+   added:'Added to your order',complete:'Complete it',completeSub:'Goes great with:',noThanks:'Got it',myOrder:'My order',empty:'Your order is empty. Pick something from the menu.',
    total:'Total',kcal:'Calories',ready:'Your order is ready',readySub:'Show this screen to the cashier',clear:'Clear order',searchPh:'Search the menu',
    noRes:'Nothing matches that',show:'See the dish',again:'Spin again',picking:'Picking for you...',picked:'We picked',allMenu:'Full menu',view:'View order',
    dailyNote:'Adults need an average of 2,000 calories a day'}
@@ -291,7 +291,6 @@ const save = () => { try{ localStorage.setItem('shr-cart',JSON.stringify(cart));
 
 function card(x){
   return `<div class="it" data-open="${x.id}">
-    <button class="add" data-add="${x.id}" aria-label="${t('add')}">+</button>
     <div class="ph"><img loading="lazy" src="${src(x)}" alt=""></div>
     <h3>${esc(nm(x))}</h3>${lang==='ar'?`<div class="e">${esc(x.en)}</div>`:''}
     <div class="pills"><span class="pr">${money(x.p)}</span><span class="kc">${x.k} ${t('cal')}</span></div></div>`;
@@ -328,14 +327,7 @@ function renderCart(){
    <button class="btn o close" id="clr" style="width:100%;justify-content:center;margin-top:14px">${t('clear')}</button>
    <p class="note">${t('dailyNote')}</p>`;
 }
-function renderBar(){
-  const n = Object.values(cart).reduce((a,b)=>a+b,0);
-  const s = Object.entries(cart).reduce((a,[k,v])=>a+(byId[k]?byId[k].p*v:0),0);
-  $('#cnt').textContent = n||'';
-  $('#cbt').textContent = `${t('view')} (${n})`;
-  $('#cbs').innerHTML = money(s);
-  $('#cartbar').classList.toggle('on', n>0 && !$('#cart').classList.contains('on') && !$('#item').classList.contains('on'));
-}
+function renderBar(){}
 
 function show(v){
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id===v));
@@ -355,14 +347,12 @@ function openItem(id){
   el.style.setProperty('--ibg', x.bg);
   const ing = x.ing||[];
   el.innerHTML = `<div class="ip"><div class="ipm">
-     <div class="ipt"><button class="ib x" id="ix" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-       <button class="ib" id="ic" aria-label="${t('myOrder')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l-1.3 12H6.3z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span class="cnt">${Object.values(cart).reduce((a,b)=>a+b,0)||''}</span></button></div>
+     <div class="ipt"><button class="ib x" id="ix" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
      <div class="stage">
        <div class="info"><h1>${esc(nm(x))}</h1><div class="e">${esc(lang==='ar'?x.en:x.ar)}</div>
          <div class="pills"><span class="pr">${money(x.p)}</span><span class="kc">${x.k} ${t('cal')}</span></div>
-         <div class="acts"><button class="btn k" data-add="${x.id}" data-sug="1">${t('add')} +</button>
-         ${ing.length?`<button class="btn o" id="exp">${t('inside')}</button>`:''}</div></div>
-       <div class="pic" id="pic"><img class="${round(x)?'spin':'flo'}" src="${src(x)}" alt="${esc(nm(x))}">
+         ${(ing.length||sugOf(x).length)?`<div class="acts">${sugOf(x).length?`<button class="btn k" id="sugB">${t('complete')}</button>`:''}${ing.length?`<button class="btn o" id="exp">${t('inside')}</button>`:''}</div>`:''}</div>
+       <div class="pic" id="pic"><div class="pw"><img class="${round(x)?'spin':'flo'}" src="${src(x)}" alt="${esc(nm(x))}"></div>
          ${ing.length?`<div class="layers">${ing.map((g,i)=>`<div class="ly" style="transition-delay:${i*70}ms"><span>${esc(lang==='ar'?IG[g][0]:IG[g][1])}</span><img src="${IG[g][2]}" alt=""></div>`).join('')}</div>`:''}
        </div>
      </div>
@@ -386,21 +376,17 @@ function add(id, sug){
 }
 function dec(id){ cart[id]=(cart[id]||0)-1; if(cart[id]<=0) delete cart[id]; save(); renderCart(); renderBar(); }
 
-/* "complete it": a side, a sauce and a drink that the order doesn't have yet */
+/* "complete it": what goes well with a taco, wrap or main (display only) */
+function sugOf(x){
+  if(!['tw','mn'].includes(x.c)) return [];
+  return [x.id==='m1'||x.id==='m4' ? 's4' : 's2', x.ing?.includes('jeryan') ? 'c3' : 'c2', 'j2'];
+}
 function suggest(x){
-  if(!['tw','mn'].includes(x.c)) return;
-  const has = c => Object.keys(cart).some(k=>byId[k]?.c===c);
-  const pick = [];
-  if(!has('sd')) pick.push(x.id==='m1'||x.id==='m4' ? 's4' : 's2');
-  if(!has('sc')) pick.push(x.ing?.includes('jeryan') ? 'c3' : 'c2');
-  if(!has('dr')) pick.push(['j1','j2','j3','d1'][Math.floor(Math.random()*4)]);
-  if(!pick.length) return;
-  setTimeout(()=>{
-    $('#sheetIn').innerHTML = `<h2>${t('complete')}</h2><p>${t('completeSub')}</p>
-      <div class="sug">${pick.map(k=>card(byId[k])).join('')}</div>
-      <button class="btn o close" data-close>${t('noThanks')}</button>`;
-    $('#sheet').classList.add('on');
-  },450);
+  const pick=sugOf(x); if(!pick.length) return;
+  $('#sheetIn').innerHTML = `<h2>${t('complete')}</h2><p>${t('completeSub')}</p>
+    <div class="sug">${pick.map(k=>card(byId[k])).join('')}</div>
+    <button class="btn o close" data-close>${t('noThanks')}</button>`;
+  $('#sheet').classList.add('on');
 }
 
 /* random pick */
@@ -437,12 +423,12 @@ document.addEventListener('click', e=>{
   const a=e.target.closest('[data-add]'); if(a){ e.stopPropagation(); add(a.dataset.add, !!a.dataset.sug); return; }
   const d=e.target.closest('[data-dec]'); if(d){ dec(d.dataset.dec); return; }
   const cl=e.target.closest('[data-close]'); if(cl){ $('#sheet').classList.remove('on'); }
-  const o=e.target.closest('[data-open]'); if(o){ openItem(o.dataset.open); return; }
+  const o=e.target.closest('[data-open]'); if(o){ $('#sheet').classList.remove('on'); openItem(o.dataset.open); return; }
   const c=e.target.closest('[data-cat]'); if(c){ openItem(I.find(x=>x.c===c.dataset.cat).id); return; }
   if(e.target.id==='sheet') $('#sheet').classList.remove('on');
   const id=e.target.closest('button')?.id;
   if(id==='ix') closeItem();
-  if(id==='ic'){ closeItem(); show('cart'); }
+  if(id==='sugB') suggest(cur);
   if(id==='exp'){ const p=$('#pic'); p.classList.toggle('exp'); e.target.closest('button').textContent = p.classList.contains('exp')?t('back'):t('inside'); }
   if(id==='pv') step(lang==='ar'?1:-1);
   if(id==='nx') step(lang==='ar'?-1:1);
@@ -452,8 +438,6 @@ document.addEventListener('click', e=>{
 $('#goHome').addEventListener('click',()=>{closeItem();show('home')});
 $('#bSearch').addEventListener('click',()=>{closeItem();show('search')});
 $('#bGrid').addEventListener('click',()=>{closeItem();show('grid')});
-$('#bCart').addEventListener('click',()=>{closeItem();show('cart')});
-$('#cartbar').addEventListener('click',()=>show('cart'));
 $('#bRand').addEventListener('click',random);
 $('#bLang').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';save();applyLang()});
 $('#q').addEventListener('input',renderSearch);
