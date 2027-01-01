@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/logo.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>شرمب البحر · شرمبيات</title>
 <meta name="theme-color" content="#0E5F7A">
@@ -9,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
 <style>
-html,body{height:100%}
-body.sea{background:linear-gradient(#0A4E68,#12899A 60%,#1CABB0) fixed;min-height:100%}
+html{height:100%}body{min-height:100%}
+body.sea{background:linear-gradient(#0A4E68,#12899A 60%,#1CABB0);min-height:100vh}
 #menu{padding:0 18px 30px;max-width:480px;margin:0 auto;color:#fff}
 #menu .top .back{background:rgba(255,255,255,.92)}
 #menu .head h1{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
@@ -38,11 +39,13 @@ body.sea{background:linear-gradient(#0A4E68,#12899A 60%,#1CABB0) fixed;min-heigh
 #game .top{position:absolute;top:0;left:0;right:0;padding-top:calc(env(safe-area-inset-top) + 8px);z-index:3}
 </style>
 </head>
-<body>
+<body class="portrait">
+<div id="rot"><div style="font-size:44px">📱↻</div>لف جوالك عشان تلعب<span style="font:600 12px Poppins;opacity:.7">ROTATE YOUR PHONE</span></div>
+
 <section id="menu">
   <div class="top"><a class="back" href="../index.html">→</a><span></span></div>
   <div class="head"><canvas id="hero" width="300" height="180"></canvas><h1 class="h">شرمب البحر</h1><div class="en">SHRIMP SEA</div>
-  <p>اضغط على علبة، ويطلع منها شرمب بلونها يسبح ويآكل نفس اللون من الصورة، من تحت لفوق.<br>أماكن الانتظار محدودة. رتّب صح… ولا تعلق.</p></div>
+  <p>اضغط على علبة، ويطلع منها شرمب بلونها يسبح وياكل نفس اللون من الصورة، من تحت لفوق.<br>أماكن الانتظار محدودة. رتّب صح… ولا تعلق.</p></div>
   <button id="play"></button>
   <div class="grid" id="grid"></div>
 </section>
@@ -64,7 +67,7 @@ body.sea{background:linear-gradient(#0A4E68,#12899A 60%,#1CABB0) fixed;min-heigh
 </div></div>
 <div class="overlay" id="lose"><div class="sheet">
   <h2 class="h">علقت!</h2><div class="en" style="color:var(--mute);font-size:12px">STUCK</div>
-  <p id="lp">الأماكن امتلت، وولا لون يقدر الشرمب يوصل له.</p>
+  <p id="lp">الأماكن امتلت، وما فيه لون يقدر الشرمب يوصل له.</p>
   <div class="stack"><button class="btn" id="again">عيدها<small>TRY AGAIN</small></button><button class="btn o" id="tomenu2">كل المراحل<small>ALL LEVELS</small></button></div>
 </div></div>
 
@@ -107,7 +110,7 @@ for(let i=0;i<15;i++){const S=13+i;LEVELS.push({pic:mosaic(S,Math.min(7,4+Math.f
 function mk(pic){const H=pic.length,W=pic[0].length,cells=[],dist=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){cells.push(pic[y][x]);dist.push(Math.min(x,y,W-1-x,H-1-y));}return{W,H,cells,dist};}
 function exposed(G,i,eaten){const W=G.W,H=G.H,x=i%W,y=(i-x)/W;
   return y==H-1||(x>0&&eaten[i-1])||(x<W-1&&eaten[i+1])||(y>0&&eaten[i-W])||(y<H-1&&eaten[i+W]);}
-// nearest first: lowest row (closest to the water), then closest to where the shrimp comes from
+// nearest first: lowest row (the edge the shrimp come from), then nearest the middle
 function nextCell(G,c,eaten,res,fx){if(fx==null)fx=(G.W-1)/2;let best=-1,bd=1e9;for(let i=0;i<G.cells.length;i++){if(eaten[i]||res&&res[i]||G.cells[i]!=c)continue;if(!exposed(G,i,eaten))continue;const x=i%G.W,y=(i-x)/G.W;const d=(G.H-1-y)*1000+Math.abs(x-fx);if(d<bd){bd=d;best=i;}}return best;}
 // build a solvable queue by actually peeling the picture
 function build(L){
@@ -248,7 +251,7 @@ function update(dt){
 function confetti(){for(let k=0;k<60;k++){const an=-Math.PI/2+(Math.random()-.5)*2.2,v=200+Math.random()*250;chips.push({x:W/2,y:LY.by+LY.B*.6,vx:Math.cos(an)*v,vy:Math.sin(an)*v,t:-Math.random()*.2,c:['#F7D35C','#F08A3C','#FFF3C2','#F4A6B8','#1CABB0'][k%5],s:5,long:1});}}
 // ---------- drawing ----------
 function box(x,y,s,c,n,hid,dim,bob){
-  cx.save();const col=hid?'#7A5BA6':PAL[c];const base=dim?mix(col,'#0E5F7A',dim):null;const C=base?null:col;
+  cx.save();const col=hid?'#8A8F98':PAL[c];const base=dim?mix(col,'#0E5F7A',dim):null;const C=base?null:col;
   const f=k=>base?base:shade(C,k);
   cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(x+s/2,y+s+7,s*.42,4,0,0,7);cx.fill();
   cx.fillStyle=f(.62);rr(x,y+5,s,s,s*.22);cx.fill();
@@ -321,7 +324,7 @@ function win(){
   const L=LEVELS[lvl];const st=maxUsed<=L.slots-2?3:maxUsed<=L.slots-1?2:1;prog.s[lvl]=Math.max(prog.s[lvl]||0,st);saveP();
   $('stars').innerHTML=[1,2,3].map(k=>'<i class="'+(k<=st?'on':'')+'">★</i>').join('');
   $('wt').textContent=lvl==LEVELS.length-1?'خلّصت الـ18! 👑':['نظّفتها!','ولا حبة باقية','الشرمب شبع','مرتّب يا شيخ'][lvl%4];
-  $('wp').textContent=lvl==2?'هذي كانت السهلة… الحين يبدأ الجد 😈':(lvl<3?'':'باقي '+(LEVELS.length-1-lvl)+' مراحل');
+  const rem=LEVELS.length-1-lvl;$('wp').textContent=lvl==2?'هذي كانت السهلة… الحين يبدأ الجد 😈':(lvl<3||rem==0?'':rem==1?'باقي مرحلة وحدة':rem==2?'باقي مرحلتين':rem<=10?'باقي '+rem+' مراحل':'باقي '+rem+' مرحلة');
   $('next').style.display=lvl<LEVELS.length-1?'':'none';$('win').classList.add('on');
 }
 function menu(){$('game').classList.remove('on');$('menu').style.display='';['win','lose'].forEach(i=>$(i).classList.remove('on'));

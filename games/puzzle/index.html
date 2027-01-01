@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/logo.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>بازل المنيو · شرمبيات</title>
 <meta name="theme-color" content="#FFF6D9">
@@ -24,15 +25,18 @@ html,body{height:100%}
 #game{display:none;position:fixed;inset:0;background:var(--bg)}
 #game.on{display:block}
 #gc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#lvl{font-size:13px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lvl{font-size:12px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #game .top{position:absolute;top:0;left:0;right:0;padding-top:calc(env(safe-area-inset-top) + 8px);z-index:3}
 #peek{background:#F7D35C;border:2px solid var(--ink);border-radius:999px;width:42px;height:38px;font-size:18px;box-shadow:0 3px 0 var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sheet{animation:up .35s cubic-bezier(.34,1.56,.64,1)}@keyframes up{from{transform:translateY(60px) scale(.9);opacity:0}}
 .sheet img{width:160px;height:160px;border-radius:18px;border:2px solid var(--ink);margin:4px auto 6px;display:block}
+@media (max-height:700px){.sheet img{width:110px;height:110px}}
 .stars{font-size:34px;letter-spacing:4px}.stars i{font-style:normal;color:#ddd}.stars i.on{color:#F7B500;text-shadow:0 2px 0 #a86f00}
 </style>
 </head>
-<body>
+<body class="portrait">
+<div id="rot"><div style="font-size:44px">📱↻</div>لف جوالك عشان تلعب<span style="font:600 12px Poppins;opacity:.7">ROTATE YOUR PHONE</span></div>
+
 <section id="menu">
   <div class="top"><a class="back" href="../index.html">→</a><span></span></div>
   <div class="head"><h1 class="h">بازل المنيو</h1><div class="en">MENU PUZZLE</div>
@@ -96,7 +100,7 @@ function render(p){const s=LY.s,m=s*.3,S=s+2*m;const k=DPR;const t=document.crea
 // ---------- layout ----------
 function layout(keep){
   const top=70,bot=14;const B=Math.min(W-24,(H-top-bot)*.55,520);LY={bx:(W-B)/2,by:top,B,s:B/N};
-  LY.ty=top+B+18;LY.th=H-bot-LY.ty;
+  LY.ty=top+B+34;LY.th=H-bot-LY.ty;
   for(const p of pieces){render(p);p.hx=LY.bx+p.q*LY.s;p.hy=LY.by+p.r*LY.s;if(p.ok){p.x=p.hx;p.y=p.hy;}else if(keep){p.x=Math.min(Math.max(p.x,0),W-LY.s);p.y=Math.min(Math.max(p.y,LY.ty),H-bot-LY.s*.6);}}
 }
 function start(i,d){lvl=i;if(d!=null)dif=d;const L=LEVELS[i];N=DIFF[dif].n;done=false;fx=[];drag=null;
@@ -151,7 +155,7 @@ function draw(dt){
   for(const f of fx){f.t+=dt;if(f.t<0)continue;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=320*dt;cx.save();cx.globalAlpha=Math.max(0,1-f.t/(f.g?1.6:.45));cx.fillStyle=f.c||'#fff';cx.translate(f.x,f.y);cx.rotate(f.t*7);cx.fillRect(-4,-2,8,f.g?4:8);cx.restore();}
   fx=fx.filter(f=>f.t<(f.g?1.6:.45));
   // progress
-  const okN=pieces.filter(p=>p.ok).length;cx.fillStyle='#141414';cx.font='800 13px Poppins';cx.textAlign='center';cx.fillText(okN+' / '+N*N,W/2,LY.by+LY.B+14);
+  const okN=pieces.filter(p=>p.ok).length;cx.fillStyle='#141414';cx.font='800 13px Poppins';cx.textAlign='center';cx.fillText(okN+' / '+N*N,W/2,LY.by+LY.B+24);
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if($('game').classList.contains('on')&&img&&pieces.length){draw(dt);if(!done){const s=Math.floor((now-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}}requestAnimationFrame(loop);}
 function win(){const L=LEVELS[lvl];const par=N*N*6;const st=elapsed<=par?3:elapsed<=par*2?2:1;const key=lvl+'_'+dif;prog.s[key]=Math.max(prog.s[key]||0,st);saveP();
@@ -164,7 +168,7 @@ function win(){const L=LEVELS[lvl];const par=N*N*6;const st=elapsed<=par?3:elaps
 function best(i){return DIFF.map((d,k)=>prog.s[i+'_'+k]||0);}
 function menu(){$('game').classList.remove('on');$('menu').style.display='';$('win').classList.remove('on');$('dsheet').classList.remove('on');
   $('grid').innerHTML=LEVELS.map((L,i)=>{const b=best(i);const any=b.some(Boolean);return'<button class="lv'+(any?' done':'')+'" data-i="'+i+'" data-s="'+b.filter(Boolean).length+'/3" style="background-image:url('+L.img+')"><span>'+L.name[0]+'</span></button>';}).join('');}
-function pick(i){lvl=i;const L=LEVELS[i],b=best(i);$('dimg').src=L.img;$('dname').innerHTML=L.name[0]+' <span class="en" style="color:var(--mute);font-weight:600;font-size:13px">'+L.name[1]+'</span>';
+function pick(i){if(done||!$('game').classList.contains('on'))menu();lvl=i;const L=LEVELS[i],b=best(i);$('dimg').src=L.img;$('dname').innerHTML=L.name[0]+' <span class="en" style="color:var(--mute);font-weight:600;font-size:13px">'+L.name[1]+'</span>';
   $('dbtns').innerHTML=DIFF.map((d,k)=>'<button class="btn'+(k?' o':'')+'" data-d="'+k+'">'+d.ar+' · '+d.n*d.n+' قطعة'+(b[k]?' · '+'★'.repeat(b[k]):'')+'<small>'+d.en+'</small></button>').join('');$('dsheet').classList.add('on');}
 $('dbtns').onclick=e=>{const b=e.target.closest('[data-d]');if(b)start(lvl,+b.dataset.d);};$('dclose').onclick=()=>$('dsheet').classList.remove('on');
 $('grid').onclick=e=>{const b=e.target.closest('.lv');if(b)pick(+b.dataset.i);};

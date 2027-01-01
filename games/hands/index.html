@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/logo.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>شيل يدك! · شرمبيات</title>
 <meta name="theme-color" content="#141414">
@@ -39,7 +40,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .sm{font-size:13px;color:var(--mute)}
 </style>
 </head>
-<body>
+<body class="portrait">
+<div id="rot"><div style="font-size:44px">📱↻</div>لف جوالك عشان تلعب<span style="font:600 12px Poppins;opacity:.7">ROTATE YOUR PHONE</span></div>
+
 <canvas id="c"></canvas>
 <div class="hudt hide" id="hud">
   <div class="score"><div class="v" id="sv">0</div><div class="l">ضربات · SWATS</div></div>
@@ -60,7 +63,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
   <div class="stack">
     <button class="btn" id="solo">العب<small>PLAY</small></button>
     <button class="btn o" id="passb">خويك ضدك<small>PASS THE PHONE</small></button>
-    <a class="sm" href="../index.html">← كل الألعاب</a>
+    <a class="sm" href="../index.html">كل الألعاب →</a>
   </div>
 </div></div>
 
@@ -348,7 +351,7 @@ function end(){
   if(pass){pass.scores.push(sc);pass.i++;
     if(pass.i<pass.n){$('turnt').textContent='دور اللاعب '+(pass.i+1);$('turne').textContent='PLAYER '+(pass.i+1)+' · اللاعب '+pass.i+' جاب '+sc;$('turn').classList.add('on');return;}
     const order=pass.scores.map((s,i)=>[i,s]).sort((a,b)=>b[1]-a[1]);
-    $('orank').innerHTML=order.map(([i,s],k)=>'<li><span>'+(k==0?'👑 ':'')+'اللاعب '+(i+1)+(k==order.length-1&&order.length>1?' · أبطأ يد 🐢':'')+'</span><span class="en">'+s+'</span></li>').join('');
+    $('orank').innerHTML=order.map(([i,s],k)=>'<li><span>'+(s==order[0][1]?'👑 ':'')+'اللاعب '+(i+1)+(k==order.length-1&&order.length>1&&s<order[0][1]?' · أبطأ يد 🐢':'')+'</span><span class="en">'+s+'</span></li>').join('');
     $('orank').classList.remove('hide');$('ol').textContent='👑 حارس الطاولة: اللاعب '+(order[0][0]+1);$('os').textContent=order[0][1];
     $('ot').textContent='خويك ضدك · انتهت';$('ote').textContent='PASS THE PHONE RESULTS';$('ob').textContent='';
   }else $('orank').classList.add('hide');
@@ -368,7 +371,7 @@ $('pause').onclick=()=>{paused=true;$('paused').classList.add('on');};
 $('resume').onclick=()=>{paused=false;last=performance.now();$('paused').classList.remove('on');};
 $('quit').onclick=()=>{running=false;paused=false;$('paused').classList.remove('on');$('hud').classList.add('hide');$('food').classList.remove('on');$('start').classList.add('on');idle();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused){paused=true;$('paused').classList.add('on');}});
-$('food').onclick=()=>{running=false;$('hud').classList.add('hide');$('food').classList.remove('on');['paused','over','turn'].forEach(i=>$(i).classList.remove('on'));$('arrived').classList.add('on');};
+let foodT=0;$('food').onclick=()=>{if(Date.now()-foodT>2500){foodT=Date.now();const f=$('food'),o=f.textContent;f.textContent='اضغط مرة ثانية للتأكيد · TAP AGAIN';setTimeout(()=>{f.textContent=o;},2500);return;}running=false;$('hud').classList.add('hide');$('food').classList.remove('on');['paused','over','turn'].forEach(i=>$(i).classList.remove('on'));$('arrived').classList.add('on');};
 $('arrback').onclick=()=>location.href='../index.html';
 
 // ---------- share card ----------

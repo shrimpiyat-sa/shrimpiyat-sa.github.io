@@ -11,9 +11,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:10px}
 .back{color:var(--ink);text-decoration:none;width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:20px;font-weight:800}
 .pill{background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap}
-.overlay{position:fixed;inset:0;background:rgba(20,20,20,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.overlay{position:fixed;inset:0;background:rgba(20,20,20,.55);display:none;align-items:safe center;justify-content:center;z-index:50;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay .sheet{margin:auto}
 .overlay.on{display:flex}
 .sheet{background:var(--bg);border-radius:26px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .sheet h2{margin:.1em 0 .1em;font-size:30px}
 .sheet p{margin:.4em 0;color:var(--mute)}
 .stack{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:16px}
+
+/* games are made for a phone held upright */
+#rot{display:none}
+@media (orientation:landscape) and (max-height:520px){body.portrait #rot{display:flex;position:fixed;inset:0;z-index:99;background:#141414;color:#FFF3C2;align-items:center;justify-content:center;flex-direction:column;gap:8px;font:800 20px "Noto Sans Arabic";text-align:center}}
+@media (max-height:640px){.sheet{padding:18px 18px}.sheet h2{font-size:24px}}
