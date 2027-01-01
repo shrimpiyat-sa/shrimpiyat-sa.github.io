@@ -45,7 +45,7 @@ body.sea{background:linear-gradient(#0A4E68,#12899A 60%,#1CABB0);min-height:100v
 <section id="menu">
   <div class="top"><a class="back" href="../index.html">→</a><span></span></div>
   <div class="head"><canvas id="hero" width="300" height="180"></canvas><h1 class="h">شرمب البحر</h1><div class="en">SHRIMP SEA</div>
-  <p>اضغط على علبة، ويطلع منها شرمب بلونها يسبح وياكل نفس اللون من الصورة، من تحت لفوق.<br>أماكن الانتظار محدودة. رتّب صح… ولا تعلق.</p></div>
+  <p>اضغط على علبة، ويطلع منها شرمب بلونها يسبح للصورة، ياخذ مكعب من نفس لونه ويشيله لبيته. من تحت لفوق.<br>أماكن الانتظار محدودة. رتّب صح… ولا تعلق.</p></div>
   <button id="play"></button>
   <div class="grid" id="grid"></div>
 </section>
@@ -154,6 +154,7 @@ function lay(){
   const sy=by+B+58;const sw=ns*ss+(ns-1)*gap;
   const qc=L.cols,qs=Math.min(64,(Math.min(W,520)-36-16*(qc-1))/qc);const qw=qc*qs+(qc-1)*16;
   LY={bx,by,B,ss,gap,sx:(W-sw)/2,sy,qs,qx:(W-qw)/2,qy:sy+ss+34,cs:B/Math.max(G.W,G.H)};
+  HUTS=[{x:26,y:LY.sy-6,n:0,pile:[],glow:0},{x:W-26,y:LY.sy-6,n:0,pile:[],glow:0}];
   tiles={};dirty=true;paintBg();
   bubbles=Array.from({length:26},()=>({x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*4.5,v:14+Math.random()*26,p:Math.random()*6}));
   fish=Array.from({length:2},(_,i)=>({x:Math.random()*W,y:LY.by+LY.B*(.2+i*.5),v:(i?-1:1)*(10+Math.random()*8)}));
@@ -217,7 +218,12 @@ cv.addEventListener('pointerdown',e=>{
   }
 });
 // ---------- update ----------
-const SPD=95,LAUNCH=.26;
+const SPD=95,LAUNCH=.26;let HUTS=[];
+function setPath(a,pts){const segs=[];let L=0;for(let q=1;q<pts.length;q++){const d=Math.hypot(pts[q][0]-pts[q-1][0],pts[q][1]-pts[q-1][1]);segs.push(d);L+=d;}a.pts=pts;a.segs=segs;a.L=L;a.dd=0;}
+function walk(a,v,dt){a.dd=Math.min(a.L,a.dd+v*dt);let d=a.dd,q=0;while(q<a.segs.length-1&&d>a.segs[q]){d-=a.segs[q];q++;}
+  const P=a.pts[q],Q=a.pts[q+1],u=a.segs[q]?d/a.segs[q]:1;const dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1;const wob=Math.sin(a.dd/9+a.ph)*2;
+  a.x=P[0]+dx*u-dy/l*wob;a.y=P[1]+dy*u+dx/l*wob;if(l>1){const ta=Math.atan2(dy,dx);let da=ta-a.ang;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;a.ang+=da*Math.min(1,dt*10);}
+  return a.dd>=a.L;}
 function update(dt){
   tt+=dt;flashT=Math.max(0,flashT-dt*1.5);shake=Math.max(0,shake-dt);
   slots.forEach((s,k)=>{if(!s)return;s.ft=Math.min(1,s.ft+dt*4);s.sq=Math.max(0,s.sq-dt*5);if(s.ft<1)return;s.launch-=dt;
@@ -227,14 +233,15 @@ function update(dt){
       ants.push({pts,segs,L,dd:0,j,s,st:0,bt:0,ph:Math.random()*6,ang:-Math.PI/2,age:0,x:x0,y:y0,a:1});s.launch=LAUNCH;}}
   });
   for(const a of ants){a.age+=dt;
-    if(a.st==0){const v=SPD*Math.min(1,.3+a.age*3);a.dd=Math.min(a.L,a.dd+v*dt);let d=a.dd,q=0;while(q<2&&d>a.segs[q]){d-=a.segs[q];q++;}
-      const P=a.pts[q],Q=a.pts[q+1],u=a.segs[q]?d/a.segs[q]:1;const dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy)||1;const wob=Math.sin(a.dd/9+a.ph)*2;
-      a.x=P[0]+dx*u-dy/l*wob;a.y=P[1]+dy*u+dx/l*wob;const ta=Math.atan2(dy,dx);let da=ta-a.ang;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;a.ang+=da*Math.min(1,dt*10);
-      if(a.dd>=a.L){a.st=1;biting[a.j]=0;dirty=true;}}
-    else if(a.st==1){a.bt+=dt;biting[a.j]=a.bt;if(a.bt>=.2){eaten[a.j]=1;delete biting[a.j];dirty=true;a.s.fly--;a.st=2;bite();
-        const r=cellRect(a.j),col=PAL[G.cells[a.j]];for(let k=0;k<6;k++){const an=Math.random()*6.28,v=60+Math.random()*60;chips.push({x:r.x+r.s/2,y:r.y+r.s/2,vx:Math.cos(an)*v,vy:Math.sin(an)*v-40,t:0,c:col,s:Math.max(2,r.s*.3)});}
-        if(Math.random()<.35)bubbles.push({x:r.x+r.s/2,y:r.y,r:2+Math.random()*2,v:30,p:0,tmp:1});}}
-    else{a.a-=dt*3;a.y+=dt*20;a.x+=Math.cos(a.ang+1.6)*dt*20;}}
+    if(a.st==0){if(walk(a,SPD*Math.min(1,.3+a.age*3),dt)){a.st=1;biting[a.j]=0;dirty=true;}}
+    else if(a.st==1){a.bt+=dt;biting[a.j]=a.bt;if(a.bt>=.25){eaten[a.j]=1;delete biting[a.j];dirty=true;a.s.fly--;a.st=2;bite();
+        // pick the cube up and carry it home to the nearest hut
+        const r=cellRect(a.j);a.cube=G.cells[a.j];a.cs=r.s;const h=HUTS[r.x+r.s/2<W/2?0:1];a.hut=h;
+        for(let k=0;k<3;k++){const an=Math.random()*6.28,v=40+Math.random()*40;chips.push({x:r.x+r.s/2,y:r.y+r.s/2,vx:Math.cos(an)*v,vy:Math.sin(an)*v-30,t:0,c:PAL[a.cube],s:Math.max(2,r.s*.2)});}
+        setPath(a,[[a.x,a.y],[a.x,LY.by+LY.B+16],[h.x,LY.by+LY.B+16],[h.x,h.y-6]]);}}
+    else if(a.st==2){if(walk(a,SPD*.85,dt)){a.st=3;a.hut.n++;a.hut.pile.push(a.cube);if(a.hut.pile.length>12)a.hut.pile.shift();a.hut.glow=1;}}
+    else{a.a-=dt*4;a.y+=dt*14;}}
+  for(const h of HUTS)h.glow=Math.max(0,h.glow-dt*2.5);
   ants=ants.filter(a=>a.a>0);
   slots.forEach((s,k)=>{if(s&&s.ft>=1&&s.n<=0&&s.fly<=0){slots[k]=null;sfx.empty();}});
   for(const c of chips){c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=300*dt;}chips=chips.filter(c=>c.t<.5);
@@ -243,7 +250,7 @@ function update(dt){
   for(const r of ripples)r.t+=dt*3;ripples=ripples.filter(r=>r.t<1);
   if(!done){
     let left=0;for(let i=0;i<eaten.length;i++)if(!eaten[i])left++;
-    if(!left){done=true;sfx.win();confetti();setTimeout(win,900);return;}
+    if(!left){done=true;const t1=performance.now();(function w(){if(ants.length&&performance.now()-t1<6000)return setTimeout(w,200);sfx.win();confetti();setTimeout(win,900);})();return;}
     const full=slots.every(s=>s);const canAny=slots.some(s=>s&&s.n>0&&nextCell(G,s.c,eaten,res)>=0);const empty=cols.every(c=>!c.length);
     if((full||empty)&&!canAny&&!ants.some(a=>a.st<2)){stuckT+=dt;if(stuckT>0.8){done=true;sfx.lose();setTimeout(()=>$('lose').classList.add('on'),400);}}else stuckT=0;
   }
@@ -286,6 +293,16 @@ function shrimp(x,y,ang,sc,col,ph,alpha,biteK){cx.save();cx.globalAlpha=alpha;cx
   cx.fillStyle='rgba(255,255,255,.5)';cx.beginPath();cx.moveTo(10,-3);cx.lineTo(15,-4.5);cx.lineTo(10,-1);cx.closePath();cx.fill();
   cx.fillStyle='#fff';cx.beginPath();cx.arc(8.2,-3,1.9,0,7);cx.fill();cx.strokeStyle=ol;cx.lineWidth=.8;cx.stroke();cx.fillStyle='#141414';cx.beginPath();cx.arc(8.7,-3,1,0,7);cx.fill();
   cx.restore();}
+function hut(h){const x=h.x,y=h.y;cx.save();
+  // pile of collected cubes next to the hut
+  const ps=9;h.pile.forEach((c,k)=>{const col=k%3,row=Math.floor(k/3);const px=x+(x<W/2?18:-18-ps*3)+col*ps,py=y-ps-row*ps+4;cx.drawImage(tile(c),px,py,ps,ps);});
+  cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(x,y+4,22,5,0,0,7);cx.fill();
+  const g=cx.createLinearGradient(0,y-34,0,y);g.addColorStop(0,'#FFE9C2');g.addColorStop(1,'#E9A77A');cx.fillStyle=g;cx.strokeStyle='#6b3e22';cx.lineWidth=1.6;
+  cx.beginPath();cx.moveTo(x-21,y+2);cx.quadraticCurveTo(x-22,y-34,x,y-36);cx.quadraticCurveTo(x+22,y-34,x+21,y+2);cx.closePath();cx.fill();cx.stroke();
+  cx.strokeStyle='rgba(107,62,34,.45)';cx.lineWidth=1.2;for(const k of[-12,-4,4,12]){cx.beginPath();cx.moveTo(x,y-35);cx.quadraticCurveTo(x+k*1.1,y-20,x+k*1.2,y+1);cx.stroke();}
+  cx.fillStyle=h.glow>0?'rgba(247,211,92,'+(.5+h.glow*.5)+')':'#3b2416';cx.beginPath();cx.moveTo(x-8,y+2);cx.lineTo(x-8,y-10);cx.arc(x,y-10,8,Math.PI,0);cx.lineTo(x+8,y+2);cx.closePath();cx.fill();
+  if(h.n){cx.fillStyle='#141414';rr(x-13,y-50,26,14,7);cx.fill();cx.fillStyle='#fff';cx.font='800 10px Poppins';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(h.n,x,y-43);}
+  cx.restore();}
 function draw(){
   let ox=shake>0?Math.sin(tt*60)*6*shake/.3:0;
   cx.drawImage(bgCv,0,0,W,H);
@@ -293,11 +310,11 @@ function draw(){
   cx.save();cx.globalAlpha=.13;cx.fillStyle='#04303f';for(const f of fish){cx.save();cx.translate(f.x,f.y);cx.scale(f.v>0?1:-1,1);cx.beginPath();cx.ellipse(0,0,16,6,0,0,7);cx.moveTo(-14,0);cx.lineTo(-24,-7);cx.lineTo(-24,7);cx.closePath();cx.fill();cx.restore();}cx.restore();
   // seaweed
   const sandY=LY.sy-22;
-  for(const[x0,h,c]of[[12,78,'#2F8F7A'],[24,56,'#3A5B56'],[W-16,88,'#2F8F7A'],[W-30,60,'#3A5B56'],[W-44,40,'#2F8F7A']]){cx.fillStyle=c;cx.beginPath();cx.moveTo(x0-5,sandY+8);
+  for(const[x0,h,c]of[[58,70,'#2F8F7A'],[68,48,'#3A5B56'],[W-58,80,'#2F8F7A'],[W-70,52,'#3A5B56']]){cx.fillStyle=c;cx.beginPath();cx.moveTo(x0-5,sandY+8);
     for(let y=0;y<=h;y+=6)cx.lineTo(x0-5*(1-y/h)+Math.sin(tt*1.4+y/13+x0)*6*(y/h),sandY+8-y);for(let y=h;y>=0;y-=6)cx.lineTo(x0+5*(1-y/h)+Math.sin(tt*1.4+y/13+x0)*6*(y/h),sandY+8-y);cx.fill();}
   if(dirty)paintBoard();cx.drawImage(boardCv,0,0,W,H);
   // cells being bitten shrink away
-  for(const j in biting){const r=cellRect(+j);const u=Math.min(1,biting[j]/.2);const k=1-u*u*(2.7*u-1.7);const s=r.s*Math.max(0,k);cx.drawImage(tile(G.cells[j]),r.x+(r.s-s)/2,r.y+(r.s-s)/2,s,s);}
+  for(const j in biting){const r=cellRect(+j);const u=Math.min(1,biting[j]/.25);const k=1-u*.35;const s=r.s*Math.max(0,k);cx.drawImage(tile(G.cells[j]),r.x+(r.s-s)/2,r.y+(r.s-s)/2,s,s);}
   // reserved tint
   cx.fillStyle='rgba(0,0,0,.16)';for(let i=0;i<res.length;i++){if(res[i]&&!eaten[i]&&biting[i]==null){const r=cellRect(i);cx.fillRect(r.x+r.s*.1,r.y+r.s*.1,r.s*.8,r.s*.8);}}
   // slots
@@ -311,8 +328,10 @@ function draw(){
     else box(q.x,q.y,LY.qs,col[d].c,col[d].n,col[d].hid,Math.min(.75,.3+d*.13));}});
   // shrimp
   const sc=Math.max(1.25,Math.min(1.6,LY.B/260));
+  for(const h of HUTS)hut(h);
   const order=ants.slice().sort((a,b)=>a.y-b.y);
-  for(const a of order)shrimp(a.x,a.y,a.ang,sc,PAL[a.s.c],tt*10+a.ph,Math.max(0,Math.min(1,a.a)),a.st==1?Math.sin(a.bt/.2*Math.PI):0);
+  for(const a of order){shrimp(a.x,a.y,a.ang,sc,PAL[a.s.c],tt*10+a.ph,Math.max(0,Math.min(1,a.a)),a.st==1?Math.sin(a.bt/.25*Math.PI):0);
+    if(a.cube&&a.st>=2){const z=Math.max(6,Math.min(14,a.cs*.8));const hx=a.x+Math.cos(a.ang)*10*sc,hy=a.y+Math.sin(a.ang)*10*sc-3;cx.save();cx.globalAlpha=Math.max(0,Math.min(1,a.a));cx.drawImage(tile(a.cube),hx-z/2,hy-z/2,z,z);cx.restore();}}
   // chips, ripples, bubbles
   for(const c of chips){if(c.t<0)continue;cx.save();cx.globalAlpha=1-c.t/(c.long?1.6:.5);cx.fillStyle=c.c;cx.translate(c.x,c.y);cx.rotate(c.t*8);cx.fillRect(-c.s/2,-c.s/2,c.s,c.s*(c.long?.5:1));cx.restore();}
   for(const r of ripples){cx.save();cx.globalAlpha=1-r.t;cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(r.x,r.y,8+r.t*30,0,7);cx.stroke();cx.restore();}
