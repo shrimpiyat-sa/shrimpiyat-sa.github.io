@@ -399,5 +399,6 @@ resize();
 Promise.all([bg,shrimpImg].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{idle();});
 idle();
 </script>
+<script src="../nozoom.js"></script>
 </body>
 </html>

@@ -1,3 +1,5 @@
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
 :root{--bg:#FFF6D9;--card:#FBE9B4;--ink:#141414;--mute:#5d564a;--yel:#F7D35C;--tq:#1CABB0;--dg:#3A5B56;--red:#E0483B}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic",Poppins,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
