@@ -60,7 +60,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
   <div class="stack">
     <button class="btn" id="solo">العب<small>PLAY</small></button>
     <button class="btn o" id="passb">خويك ضدك<small>PASS THE PHONE</small></button>
-    <a class="sm" href="../">← كل الألعاب</a>
+    <a class="sm" href="../index.html">← كل الألعاب</a>
   </div>
 </div></div>
 
@@ -369,7 +369,7 @@ $('resume').onclick=()=>{paused=false;last=performance.now();$('paused').classLi
 $('quit').onclick=()=>{running=false;paused=false;$('paused').classList.remove('on');$('hud').classList.add('hide');$('food').classList.remove('on');$('start').classList.add('on');idle();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused){paused=true;$('paused').classList.add('on');}});
 $('food').onclick=()=>{running=false;$('hud').classList.add('hide');$('food').classList.remove('on');['paused','over','turn'].forEach(i=>$(i).classList.remove('on'));$('arrived').classList.add('on');};
-$('arrback').onclick=()=>location.href='../';
+$('arrback').onclick=()=>location.href='../index.html';
 
 // ---------- share card ----------
 $('share').onclick=async()=>{
