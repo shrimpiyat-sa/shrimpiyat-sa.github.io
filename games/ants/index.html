@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>نمل شرمبيات · شرمبيات</title>
+<meta name="theme-color" content="#FFF6D9">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../common.css">
+<style>
+html,body{height:100%}
+#menu{padding:0 18px 30px;max-width:480px;margin:0 auto}
+#menu .head{text-align:center;padding:6px 0 14px}
+#menu .head h1{margin:0;font-size:30px}
+#menu .head .en{color:var(--mute);font-size:12px}
+#menu .head p{color:var(--mute);margin:8px 0 0;font-size:14px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lv{aspect-ratio:1;border-radius:16px;border:2px solid var(--ink);background:var(--card);box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 22px Poppins;gap:2px}
+.lv small{font:800 10px "Noto Sans Arabic";opacity:.7}
+.lv.hard{background:#F6C9B8}
+.lv.done{background:var(--tq);color:#fff}
+.lv.lock{opacity:.35;pointer-events:none;box-shadow:none}
+#game{display:none;position:fixed;inset:0;background:var(--bg)}
+#game.on{display:block}
+#gc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#game .top{position:absolute;top:0;left:0;right:0;padding-top:calc(env(safe-area-inset-top) + 8px);z-index:3}
+</style>
+</head>
+<body>
+<section id="menu">
+  <div class="top"><a class="back" href="../index.html">→</a><span></span></div>
+  <div class="head"><h1 class="h">نمل شرمبيات</h1><div class="en">SHRIMPIYAT ANTS</div>
+  <p>اضغط على علبة من تحت، ويطلع منها نمل ياكل لونها من الصورة.<br>عندك <b>5 أماكن انتظار</b> بس. رتّب صح… ولا تعلق.</p></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="game">
+  <div class="top">
+    <button class="back" id="quit">→</button>
+    <span class="pill" id="lvl">1</span>
+    <button class="back" id="retry" style="font-size:18px">↻</button>
+  </div>
+  <canvas id="gc"></canvas>
+</section>
+
+<div class="overlay" id="win"><div class="sheet">
+  <h2 class="h" id="wt">نظّفتها!</h2><div class="en sm" id="wte" style="color:var(--mute);font-size:12px">CLEARED</div>
+  <p id="wp"></p>
+  <div class="stack"><button class="btn" id="next">اللي بعدها<small>NEXT</small></button><button class="btn o" id="tomenu">كل المراحل<small>ALL LEVELS</small></button></div>
+</div></div>
+<div class="overlay" id="lose"><div class="sheet">
+  <h2 class="h">علقت!</h2><div class="en" style="color:var(--mute);font-size:12px">STUCK</div>
+  <p id="lp">الأماكن امتلت، وولا لون يقدر النمل يوصل له.</p>
+  <div class="stack"><button class="btn" id="again">عيدها<small>TRY AGAIN</small></button><button class="btn o" id="tomenu2">كل المراحل<small>ALL LEVELS</small></button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- palette (Shrimpiyat) ----------
+const PAL={b:'#1CABB0',g:'#3A5B56',c:'#FFF3C2',y:'#F7D35C',o:'#F08A3C',r:'#E0483B',w:'#FAFAFA',k:'#2A2A2A',n:'#A8753F',p:'#F4A6B8',l:'#8FD3C9',v:'#7A5BA6'};
+const LIGHT=new Set(['c','y','w','l','p']);
+// ---------- hand-made pictures for the easy levels ----------
+const ICONS=[
+ ["bbbbbbbbbbbb","bbbbbooooobb","bbbooooooobb","bbookooooobb","bboooobbooob","bbbbbbbbooob","bbbbbbbooobb","bbbbbboooobb","bbbboooooobb","bbbroooobbbb","bbrrrbbbbbbb","bbbbbbbbbbbb"],
+ ["yyyyyyyykyyy","yyyyyyykyyyy","yyywwwwkwwyy","yywwwwwwwwwy","yyyrrrrrrryy","yyyrrrrrrryy","yyyrwwwwwryy","yyyrwkkkwryy","yyyyrwwwryyy","yyyyrrrrryyy","yyyyrrrrryyy","yyyyyyyyyyyy"],
+ ["cccccccccccc","cccccccccccc","cccccccccccc","cccgogrgoccc","ccgrooggrgcc","cgyyyyyyyygc","cyyyyyyyyyyc","cyyyyyyyyyyc","ccyyyyyyyycc","cccyyyyyyccc","cccccccccccc","cccccccccccc"]
+];
+const NAMES=[['شرمبة','Shrimp'],['مشروب','Soda'],['تاكو','Taco']];
+// ---------- seeded rng ----------
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// ---------- Sadu-style mosaic pictures for the hard levels ----------
+const HCOLS=['b','g','o','y','w','r','k','l','n','p','v'];
+function mosaic(S,nc,seed,type){
+  const R=rng(seed);const cols=[];const pool=HCOLS.slice();
+  while(cols.length<nc){cols.push(pool.splice(Math.floor(R()*pool.length),1)[0]);}
+  const c=(S-1)/2,w=1+Math.floor(R()*2)+(S>20?1:0);const g=[];
+  for(let y=0;y<S;y++){let row='';for(let x=0;x<S;x++){const dx=Math.abs(x-c),dy=Math.abs(y-c);let v;
+    if(type==0)v=Math.floor((dx+dy)/w);
+    else if(type==1)v=Math.floor(Math.max(dx,dy)/w);
+    else if(type==2)v=Math.floor((dx+dy)/w)+Math.floor(Math.max(dx,dy)/w);
+    else if(type==3)v=Math.floor(Math.min(dx,dy)/w)+Math.floor(Math.max(dx,dy)/(w+1));
+    else v=Math.floor((dx+Math.abs(y-c*0.6))/w)+(Math.floor(dx/w)%2);
+    row+=cols[((v%nc)+nc)%nc];}g.push(row);}
+  return g;
+}
+// ---------- levels ----------
+const LEVELS=[];
+for(let i=0;i<3;i++)LEVELS.push({pic:ICONS[i],slots:5,cols:i==0?2:3,sizes:[5,6,8,10],hidden:0,seed:11+i,name:NAMES[i]});
+for(let i=0;i<15;i++){const S=13+i;LEVELS.push({pic:mosaic(S,Math.min(7,4+Math.floor(i/3)),100+i*7,i%5),slots:i<5?5:i<10?4:3,cols:i<4?3:4,sizes:[10,12,15,20,25].map(v=>v+Math.floor(i*1.2)),hidden:i<3?0:Math.min(.45,.12+i*.025),seed:200+i,name:['سدو','Sadu']});}
+
+// ---------- grid helpers ----------
+function mk(pic){const H=pic.length,W=pic[0].length,cells=[],dist=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){cells.push(pic[y][x]);dist.push(Math.min(x,y,W-1-x,H-1-y));}return{W,H,cells,dist};}
+function exposed(G,i,eaten){const W=G.W,H=G.H,x=i%W,y=(i-x)/W;
+  return x==0||y==0||x==W-1||y==H-1||eaten[i-1]||eaten[i+1]||eaten[i-W]||eaten[i+W];}
+function nextCell(G,c,eaten,res){let best=-1,bd=1e9;for(let i=0;i<G.cells.length;i++){if(eaten[i]||res&&res[i]||G.cells[i]!=c)continue;if(!exposed(G,i,eaten))continue;if(G.dist[i]<bd){bd=G.dist[i];best=i;}}return best;}
+// build a solvable queue by actually peeling the picture
+function build(L){
+  const G=mk(L.pic),R=rng(L.seed),eaten=new Uint8Array(G.cells.length);let left=G.cells.length;const seq=[];
+  while(left>0){
+    const av={};for(let i=0;i<G.cells.length;i++)if(!eaten[i]&&exposed(G,i,eaten))av[G.cells[i]]=1;
+    const ks=Object.keys(av);const c=ks[Math.floor(R()*ks.length)];
+    const n=L.sizes[Math.floor(R()*L.sizes.length)];let k=0;
+    while(k<n){const j=nextCell(G,c,eaten);if(j<0)break;eaten[j]=1;k++;left--;}
+    if(seq.length&&seq[seq.length-1].c==c&&k<4)seq[seq.length-1].n+=k;else seq.push({c,n:k});
+  }
+  // deal into columns keeping order (keeps the solution valid)
+  const cols=Array.from({length:L.cols},()=>[]);
+  seq.forEach((b,i)=>{let ci=Math.floor(R()*L.cols);if(i<L.cols)ci=i; cols[ci].push({c:b.c,n:b.n,hid:cols[ci].length>0&&R()<L.hidden});});
+  return{G,cols};
+}
+
+// ---------- game state ----------
+const cv=$('gc'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,LY={};
+let lvl=0,G=null,eaten=null,res=null,cols=null,slots=[],ants=[],running=false,done=false,last=0,stuckT=0;
+const prog=JSON.parse(localStorage.getItem('shr_ants')||'{"u":0,"d":[]}');
+const saveP=()=>localStorage.setItem('shr_ants',JSON.stringify(prog));
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);lay();}
+addEventListener('resize',resize);
+function lay(){
+  const L=LEVELS[lvl];const top=60+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0);
+  const B=Math.min(W-28,H*0.44,520);
+  const bx=(W-B)/2,by=top+6;
+  const ns=L.slots,gap=8,ss=Math.min(62,(Math.min(W,520)-28-gap*(ns-1))/ns);
+  const sy=by+B+34;const sw=ns*ss+(ns-1)*gap;
+  const qc=L.cols,qs=Math.min(66,(Math.min(W,520)-28-14*(qc-1))/qc);const qw=qc*qs+(qc-1)*14;
+  LY={bx,by,B,ss,gap,sx:(W-sw)/2,sy,qs,qx:(W-qw)/2,qy:sy+ss+26};
+}
+function start(i){
+  lvl=i;const L=LEVELS[i];const b=build(L);G=b.G;cols=b.cols;eaten=new Uint8Array(G.cells.length);res=new Uint8Array(G.cells.length);
+  slots=Array(L.slots).fill(null);ants=[];done=false;stuckT=0;
+  $('lvl').textContent=(i+1)+' / '+LEVELS.length+(i<3?' · سهلة':' · صعبة');
+  $('menu').style.display='none';$('game').classList.add('on');resize();
+  if(!running){running=true;last=performance.now();requestAnimationFrame(loop);}
+}
+function cellRect(i){const s=LY.B/Math.max(G.W,G.H);const x=i%G.W,y=(i-x)/G.W;const ox=LY.bx+(LY.B-s*G.W)/2,oy=LY.by+(LY.B-s*G.H)/2;return{x:ox+x*s,y:oy+y*s,s};}
+function slotPos(k){return{x:LY.sx+k*(LY.ss+LY.gap),y:LY.sy};}
+function colPos(ci,d){return{x:LY.qx+ci*(LY.qs+14),y:LY.qy+d*(LY.qs*0.74)};}
+cv.addEventListener('pointerdown',e=>{
+  if(done)return;const x=e.clientX,y=e.clientY;
+  for(let ci=0;ci<cols.length;ci++){if(!cols[ci].length)continue;const p=colPos(ci,0);
+    if(x>=p.x&&x<=p.x+LY.qs&&y>=p.y&&y<=p.y+LY.qs){
+      const k=slots.indexOf(null);if(k<0){flash='full';flashT=1;return;}
+      const b=cols[ci].shift();b.hid=false;if(cols[ci][0])cols[ci][0].hid=false;
+      slots[k]={c:b.c,n:b.n,launch:0,fly:0,pop:1};if(navigator.vibrate)navigator.vibrate(12);return;}
+  }
+});
+let flash=null,flashT=0;
+function update(dt){
+  flashT=Math.max(0,flashT-dt*1.5);
+  // launch ants
+  slots.forEach((s,k)=>{if(!s)return;s.pop=Math.max(0,s.pop-dt*4);s.launch-=dt;
+    if(s.n>0&&s.launch<=0){const j=nextCell(G,s.c,eaten,res);if(j>=0){res[j]=1;s.n--;s.fly++;const p=slotPos(k);const r=cellRect(j);
+      ants.push({x:p.x+LY.ss/2,y:p.y+4,tx:r.x+r.s/2,ty:r.y+r.s/2,j,s,t:0,d:Math.hypot(r.x-p.x,r.y-p.y)});s.launch=0.07;}}
+  });
+  for(const a of ants){a.t+=dt*900/a.d;if(a.t>=1){eaten[a.j]=1;a.s.fly--;a.gone=true;}}
+  ants=ants.filter(a=>!a.gone);
+  slots.forEach((s,k)=>{if(s&&s.n<=0&&s.fly<=0)slots[k]=null;});
+  // win / lose
+  if(!done){
+    let left=0;for(let i=0;i<eaten.length;i++)if(!eaten[i])left++;
+    if(!left){done=true;setTimeout(win,500);return;}
+    const full=slots.every(s=>s);const canAny=slots.some(s=>s&&s.n>0&&nextCell(G,s.c,eaten,res)>=0);
+    const empty=cols.every(c=>!c.length);
+    if((full||empty)&&!canAny&&!ants.length){stuckT+=dt;if(stuckT>0.8){done=true;$('lose').classList.add('on');}}else stuckT=0;
+  }
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return`rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`;}
+function box(x,y,s,c,n,hid,alpha){
+  cx.save();cx.globalAlpha=alpha==null?1:alpha;
+  const col=hid?'#8C7BB0':PAL[c];
+  cx.fillStyle=shade(col,.72);rr(x,y+5,s,s,s*.2);cx.fill();
+  cx.fillStyle=col;rr(x,y,s,s,s*.2);cx.fill();
+  cx.fillStyle='rgba(255,255,255,.25)';rr(x+s*.1,y+s*.08,s*.8,s*.22,s*.1);cx.fill();
+  cx.strokeStyle='#141414';cx.lineWidth=2;rr(x,y,s,s+5,s*.2);cx.stroke();
+  cx.fillStyle=hid?'#fff':(LIGHT.has(c)?'#141414':'#fff');cx.textAlign='center';cx.textBaseline='middle';
+  cx.font='800 '+Math.round(s*.4)+'px Poppins';cx.fillText(hid?'?':n,x+s/2,y+s*.54);
+  cx.restore();
+}
+function ant(x,y,ang,sc){cx.save();cx.translate(x,y);cx.rotate(ang);cx.scale(sc,sc);cx.strokeStyle='#141414';cx.lineWidth=1.3;
+  for(const k of[-4,0,4]){cx.beginPath();cx.moveTo(k,0);cx.lineTo(k-2,-6);cx.moveTo(k,0);cx.lineTo(k-2,6);cx.stroke();}
+  cx.fillStyle='#141414';cx.beginPath();cx.ellipse(-6,0,4.2,3.2,0,0,7);cx.ellipse(0,0,2.6,2.2,0,0,7);cx.ellipse(5,0,3,2.8,0,0,7);cx.fill();
+  cx.beginPath();cx.moveTo(7,-1);cx.lineTo(10,-4);cx.moveTo(7,1);cx.lineTo(10,4);cx.stroke();cx.restore();}
+function draw(){
+  cx.fillStyle='#FFF6D9';cx.fillRect(0,0,W,H);
+  // wooden tray around the picture (like the real tables)
+  const p=10;cx.fillStyle='#C8914F';rr(LY.bx-p,LY.by-p,LY.B+2*p,LY.B+2*p,18);cx.fill();cx.strokeStyle='#141414';cx.lineWidth=2.5;cx.stroke();
+  cx.fillStyle='#2b2521';rr(LY.bx-2,LY.by-2,LY.B+4,LY.B+4,8);cx.fill();
+  for(let i=0;i<G.cells.length;i++){if(eaten[i])continue;const r=cellRect(i);const c=PAL[G.cells[i]];const g=Math.max(.5,r.s*.08);
+    cx.fillStyle=shade(c,.78);cx.fillRect(r.x+g,r.y+g,r.s-2*g,r.s-2*g);
+    cx.fillStyle=c;cx.fillRect(r.x+g,r.y+g,r.s-2*g,r.s-2*g-Math.max(1,r.s*.14));
+    if(res[i]){cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(r.x+g,r.y+g,r.s-2*g,r.s-2*g);}}
+  // slots
+  slots.forEach((s,k)=>{const q=slotPos(k);cx.fillStyle='#EFDFB6';rr(q.x,q.y,LY.ss,LY.ss+5,LY.ss*.2);cx.fill();
+    if(s){const z=1+s.pop*.15;const o=LY.ss*(1-z)/2;box(q.x+o,q.y+o,LY.ss*z,s.c,s.n,false);}});
+  if(flashT>0){const q=slotPos(0);cx.save();cx.globalAlpha=flashT;cx.strokeStyle='#E0483B';cx.lineWidth=4;rr(q.x-6,q.y-6,LY.ss*slots.length+LY.gap*(slots.length-1)+12,LY.ss+17,14);cx.stroke();
+    cx.fillStyle='#E0483B';cx.font='800 14px "Noto Sans Arabic"';cx.textAlign='center';cx.fillText('الأماكن مليانة! انتظر النمل يخلص',W/2,LY.sy-12);cx.restore();}
+  // columns
+  cols.forEach((col,ci)=>{for(let d=Math.min(col.length,5)-1;d>=0;d--){const q=colPos(ci,d);box(q.x,q.y,LY.qs,col[d].c,col[d].n,d>0&&col[d].hid,d==0?1:Math.max(.25,.85-d*.18));}});
+  // ants
+  for(const a of ants){const t=a.t;const x=a.x+(a.tx-a.x)*t,y=a.y+(a.ty-a.y)*t;ant(x,y,Math.atan2(a.ty-a.y,a.tx-a.x),Math.max(.7,LY.B/520));}
+}
+let SPEED=1;function loop(now){const dt=Math.min(.05,(now-last)/1000)*SPEED;last=now;if($('game').classList.contains('on')){update(dt);draw();}requestAnimationFrame(loop);}
+function win(){
+  if(!prog.d.includes(lvl))prog.d.push(lvl);prog.u=Math.max(prog.u,lvl+1);saveP();
+  const L=LEVELS[lvl];
+  $('wt').textContent=lvl==LEVELS.length-1?'خلّصت الـ18! 👑':['نظّفتها!','ولا حبة باقية','النمل يحبك','مرتّب يا شيخ'][lvl%4];
+  $('wp').textContent=lvl==2?'هذي كانت السهلة… الحين يبدأ الجد 😈':(lvl<3?'':'باقي '+(LEVELS.length-1-lvl)+' مراحل');
+  $('next').style.display=lvl<LEVELS.length-1?'':'none';$('win').classList.add('on');
+}
+function menu(){$('game').classList.remove('on');$('menu').style.display='';['win','lose'].forEach(i=>$(i).classList.remove('on'));
+  $('grid').innerHTML=LEVELS.map((L,i)=>'<button class="lv'+(i>=3?' hard':'')+(prog.d.includes(i)?' done':'')+(i>prog.u?' lock':'')+'" data-i="'+i+'">'+(i+1)+'<small>'+(i<3?'سهلة':'صعبة')+'</small></button>').join('');}
+$('grid').onclick=e=>{const b=e.target.closest('.lv');if(b)start(+b.dataset.i);};
+$('next').onclick=()=>{$('win').classList.remove('on');start(lvl+1);};
+$('again').onclick=()=>{$('lose').classList.remove('on');start(lvl);};
+$('retry').onclick=()=>start(lvl);
+$('quit').onclick=menu;$('tomenu').onclick=menu;$('tomenu2').onclick=menu;
+window.__ants={LEVELS,build,start,setSpeed:v=>SPEED=v,tap:(ci)=>{const p=colPos(ci,0);cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:p.x+5,clientY:p.y+5}));},can:c=>nextCell(G,c,eaten,res)>=0,get done(){return done},get state(){return{slots,cols,eaten}}};
+menu();
+}
+</script>
+</body>
+</html>
