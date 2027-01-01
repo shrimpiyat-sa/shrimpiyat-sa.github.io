@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
+<script src="../nozoom.js"></script>
 <style>
 html{height:100%}body{min-height:100%}
 body.sea{background:linear-gradient(#0A4E68,#12899A 60%,#1CABB0);min-height:100vh}
@@ -133,10 +134,10 @@ const cv=$('gc');let cx=cv.getContext('2d');let W=0,H=0,DPR=1,LY={};
 let lvl=0,G=null,eaten=null,res=null,cols=null,slots=[],ants=[],running=false,done=false,last=0,stuckT=0,maxUsed=0;
 let chips=[],bubbles=[],ripples=[],fish=[],shake=0,flashT=0,dirty=true,biting={},tt=0;
 const boardCv=document.createElement('canvas'),bgCv=document.createElement('canvas');let tiles={};
-const prog=JSON.parse(localStorage.getItem('shr_ants')||'{"u":0,"d":[],"s":{}}');if(!prog.s)prog.s={};
-const saveP=()=>localStorage.setItem('shr_ants',JSON.stringify(prog));
+const prog=SAFE.get('shr_ants',{u:0,d:[],s:{}});if(!prog.s)prog.s={};if(!prog.d)prog.d=[];
+const saveP=()=>SAFE.set('shr_ants',prog);
 // ---------- sound (off by default) ----------
-let SND=localStorage.getItem('shr_snd')=='1',AC=null,biteT=0;
+let SND=SAFE.raw('shr_snd')=='1',AC=null,biteT=0;
 function tone(f1,f2,dur,type,g){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);v.gain.setValueAtTime(g||.12,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
 function bite(){if(!SND||tt-biteT<.08)return;biteT=tt;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*.04,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
   const s=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1800+Math.random()*400;v.gain.value=.25;s.connect(f).connect(v).connect(AC.destination);s.start();}catch(e){}}
@@ -352,7 +353,7 @@ function menu(){$('game').classList.remove('on');$('menu').style.display='';['wi
 // animated hero shrimp on the menu
 (function hero(){const c=$('hero'),g=c.getContext('2d');function f(now){if($('menu').style.display!='none'){const t=now/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,180);
   const sv=cx;cx=g;try{shrimp(150+Math.sin(t*.8)*20,95+Math.sin(t*1.6)*6,Math.sin(t*.8+1.57)*.15,6,'#F08A3C',t*8,1,0);}finally{cx=sv;}}requestAnimationFrame(f);}requestAnimationFrame(f);})();
-$('snd').onclick=()=>{SND=!SND;localStorage.setItem('shr_snd',SND?'1':'0');sndBtn();if(SND)sfx.tap();};sndBtn();document.body.classList.add('sea');
+$('snd').onclick=()=>{SND=!SND;SAFE.rawSet('shr_snd',SND?'1':'0');sndBtn();if(SND)sfx.tap();};sndBtn();document.body.classList.add('sea');
 $('grid').onclick=e=>{const b=e.target.closest('.lv');if(b)start(+b.dataset.i);};
 $('next').onclick=()=>{$('win').classList.remove('on');start(lvl+1);};
 $('again').onclick=()=>{$('lose').classList.remove('on');start(lvl);};
@@ -362,6 +363,5 @@ window.__ants={LEVELS,build,start,setSpeed:v=>SPEED=v,tap:(ci)=>{const p=colPos(
 menu();
 }
 </script>
-<script src="../nozoom.js"></script>
 </body>
 </html>

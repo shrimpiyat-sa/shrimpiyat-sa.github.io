@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
+<script src="../nozoom.js"></script>
 <style>
 html,body{height:100%;overflow:hidden;background:#141414}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
@@ -23,7 +24,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .score .l{font-size:10px;opacity:.7}
 .food{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);left:50%;transform:translateX(-50%);z-index:5;background:rgba(20,20,20,.85);color:var(--bg);border-radius:999px;padding:8px 18px;font-weight:800;font-size:14px;display:none;white-space:nowrap}
 .food.on{display:block}
-.toast{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:6;background:#141414;color:var(--bg);font-weight:900;font-size:20px;padding:10px 18px;border-radius:16px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;max-width:86vw}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 84px);transform:translate(-50%,0);z-index:6;background:#141414;color:var(--bg);font-weight:900;font-size:20px;padding:10px 18px;border-radius:16px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;max-width:86vw}
 .toast small{display:block;font-family:Poppins;font-weight:600;font-size:11px;opacity:.7}
 .toast.on{opacity:1}
 .sheet .logo{width:130px}
@@ -201,7 +202,7 @@ function update(dt){
       if(h.fakeAt>0&&h.p>=h.fakeAt&&h.fakeT<0.55){h.fakeT+=dt;continue;}
       h.p+=dt/h.reach;
       if(h.p>=1){h.p=1;
-        if(h.T.good){S.score+=3;S.sauceOnTable=Math.min(4,S.sauceOnTable+1);pop(h.tx,h.ty-30,'+3 صوص');toast('أبو صوص عطاك صوص 🔥','Free sauce. Legend.');h.state='leave';}
+        if(h.T.good){if(S.score>0)S.score+=3;S.sauceOnTable=Math.min(4,S.sauceOnTable+1);pop(h.tx,h.ty-30,'+3 صوص');toast('أبو صوص عطاك صوص 🔥','Free sauce. Legend.');h.state='leave';}
         else if(S.lid>0){h.state='leave';pop(h.tx,h.ty-30,'مقفّل!');}
         else{S.shrimp--;h.carry=true;h.state='leave';S.combo=0;setOrder();S.flash=1;S.stolenBy[h.type]=(S.stolenBy[h.type]||0)+1;if(navigator.vibrate)navigator.vibrate(60);
           if(S.shrimp<=0){setTimeout(end,500);}
@@ -229,7 +230,7 @@ cv.addEventListener('pointerdown',e=>{
   }
   S.score++;S.combo=Math.min(5,S.combo+1);$('sv').textContent=S.score;setOrder();pop(hp.x,hp.y-40,'طاخ!');
   if(navigator.vibrate)navigator.vibrate(15);
-  if(S.combo>=5){S.lid=2.5;S.combo=0;setTimeout(setOrder,2500);toast('ORDER! البوكس مقفّل، ولا يد تقرّب','Box locked. No hands allowed.',1500);}
+  if(S.combo>=5){S.lid=2.5;S.combo=0;setTimeout(setOrder,2500);toast('ORDER! البوكس مقفّل، ولا يد تقرّب','Box locked. No hands allowed',1500);}
   else if(S.score%7==0)toast(SLAP[Math.floor(S.rnd()*SLAP.length)],'',1100);
 });
 
@@ -328,7 +329,7 @@ function draw(){
   if(S.flash>0){cx.fillStyle='rgba(224,72,59,'+(S.flash*0.25)+')';cx.fillRect(0,0,W,H);}
   // shrimp counter
   cx.font='800 15px Poppins';cx.textAlign='center';cx.fillStyle='#FFF6D9';cx.strokeStyle='#141414';cx.lineWidth=4;
-  const t='🍤 '+S.shrimp+' / 10';cx.strokeText(t,L.boxX,L.boxY+L.bh*0.72);cx.fillText(t,L.boxX,L.boxY+L.bh*0.72);
+  const t=S.shrimp+' / 10 🍤';const dr=cx.direction;cx.direction='ltr';cx.strokeText(t,L.boxX,L.boxY+L.bh*0.72);cx.fillText(t,L.boxX,L.boxY+L.bh*0.72);cx.direction=dr;
 }
 function loop(now){
   if(!running)return;const dt=Math.min(0.05,(now-last)/1000);last=now;
@@ -342,7 +343,7 @@ function titleFor(sc){let t=TITLES[0];for(const x of TITLES)if(sc>=x[0])t=x;retu
 function end(){
   if(!running)return;running=false;$('hud').classList.add('hide');$('food').classList.remove('on');
   const sc=S.score,t=titleFor(sc);
-  const best=+localStorage.getItem('shr_hands_best')||0;if(sc>best)localStorage.setItem('shr_hands_best',sc);
+  const best=+SAFE.raw('shr_hands_best')||0;if(sc>best)SAFE.rawSet('shr_hands_best',sc);
   const top=Object.entries(S.stolenBy).sort((a,b)=>b[1]-a[1])[0];
   $('os').textContent=sc;$('ot').textContent='لقبك: '+t[1];$('ote').textContent=t[2];
   $('ol').textContent=['بوكسك فاضي وطلبك لسه ينطبخ… مؤلم','خلص الشرمب… والخويان شبعانين','ولا شرمبة باقية. عادي، الحقيقي جاي'][Math.floor(Math.random()*3)];
@@ -399,6 +400,5 @@ resize();
 Promise.all([bg,shrimpImg].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{idle();});
 idle();
 </script>
-<script src="../nozoom.js"></script>
 </body>
 </html>

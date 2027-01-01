@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
+<script src="../nozoom.js"></script>
 <style>
 body{min-height:100vh}
 #menu{padding:0 18px 30px;max-width:480px;margin:0 auto}
@@ -93,8 +94,8 @@ const KEYS=Object.keys(SP);
 const EASY=3;
 const WIN=[["كفو!","NAILED IT"],["عينك عين صقر","EAGLE EYES"],["ولا فرق فاتك","NOTHING GETS PAST YOU"],["أنت متأكد إنك مو موظف هنا؟","SURE YOU DON'T WORK HERE?"]];
 const MISS=["لا، مو هنا 😏","ركّز يا بطل","هذا أصلي، صدقني","تخمين؟ ما يمشي","قرّب عينك شوي"];
-const store=JSON.parse(localStorage.getItem('shr_diff')||'{}'); // {d01:{t:secs,s:stars}}
-const save=()=>localStorage.setItem('shr_diff',JSON.stringify(store));
+const store=SAFE.get('shr_diff',{}); // {d01:{t:secs,s:stars}}
+const save=()=>SAFE.set('shr_diff',store);
 const $=id=>document.getElementById(id);
 let cur=0,found=[],t0=0,tick=null,pen=0,hints=0,busy=false;
 
@@ -168,6 +169,5 @@ $('quit').onclick=toMenu;
 function toMenu(){clearInterval(tick);$('game').classList.remove('on');$('menu').style.display='';buildMenu();}
 buildMenu();
 </script>
-<script src="../nozoom.js"></script>
 </body>
 </html>
