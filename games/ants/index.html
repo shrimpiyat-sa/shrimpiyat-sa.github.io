@@ -5,11 +5,19 @@
 <link rel="icon" href="/logo.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>شرمب البحر · شرمبيات</title>
+<meta property="og:title" content="شرمب البحر · ألعاب شرمبيات">
+<meta property="og:description" content="رتّب العلب، وخل الشرمب يشيل الصورة مكعب مكعب لبيته.">
+<meta property="og:image" content="https://shrimpiyat-sa.github.io/games/og.jpg">
+<meta property="og:url" content="https://shrimpiyat-sa.github.io/games/ants/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="رتّب العلب، وخل الشرمب يشيل الصورة مكعب مكعب لبيته.">
 <meta name="theme-color" content="#0E5F7A">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/NotoSansArabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts.css">
 <link rel="stylesheet" href="../common.css">
 <script src="../nozoom.js"></script>
+<script src="../shared.js"></script>
 <style>
 html{height:100%}body{min-height:100%}
 body.sea{background:linear-gradient(#0A4E68,#12899A 60%,#1CABB0);min-height:100vh}
@@ -55,7 +63,7 @@ body.sea{background:linear-gradient(#0A4E68,#12899A 60%,#1CABB0);min-height:100v
   <div class="top">
     <button class="back" id="quit">→</button>
     <span class="pill" id="lvl">1</span>
-    <span style="display:flex;gap:8px"><button class="back" id="snd" style="font-size:17px">🔇</button><button class="back" id="retry" style="font-size:18px">↻</button></span>
+    <span style="display:flex;gap:8px"><button class="back" id="ff" style="font-size:15px;display:none">⏩</button><button class="back" id="snd" style="font-size:17px">🔇</button><button class="back" id="retry" style="font-size:18px">↻</button></span>
   </div>
   <canvas id="gc"></canvas>
 </section>
@@ -64,7 +72,7 @@ body.sea{background:linear-gradient(#0A4E68,#12899A 60%,#1CABB0);min-height:100v
   <h2 class="h" id="wt">نظّفتها!</h2><div class="en sm" id="wte" style="color:var(--mute);font-size:12px">CLEARED</div>
   <div class="stars" id="stars"></div>
   <p id="wp"></p>
-  <div class="stack"><button class="btn" id="next">اللي بعدها<small>NEXT</small></button><button class="btn o" id="tomenu">كل المراحل<small>ALL LEVELS</small></button></div>
+  <div class="stack"><button class="btn sharebtn" id="share">شارك نتيجتك<small>SHARE</small></button><button class="btn" id="next">اللي بعدها<small>NEXT</small></button><button class="btn o" id="tomenu">كل المراحل<small>ALL LEVELS</small></button></div>
 </div></div>
 <div class="overlay" id="lose"><div class="sheet">
   <h2 class="h">علقت!</h2><div class="en" style="color:var(--mute);font-size:12px">STUCK</div>
@@ -87,25 +95,12 @@ const ICONS=[
 const NAMES=[['شرمبة','Shrimp'],['مشروب','Soda'],['تاكو','Taco']];
 // ---------- seeded rng ----------
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-// ---------- Sadu-style mosaic pictures for the hard levels ----------
-const HCOLS=['b','g','o','y','w','r','k','l','n','p','v'];
-function mosaic(S,nc,seed,type){
-  const R=rng(seed);const cols=[];const pool=HCOLS.slice();
-  while(cols.length<nc){cols.push(pool.splice(Math.floor(R()*pool.length),1)[0]);}
-  const c=(S-1)/2,w=1+Math.floor(R()*2)+(S>20?1:0);const g=[];
-  for(let y=0;y<S;y++){let row='';for(let x=0;x<S;x++){const dx=Math.abs(x-c),dy=Math.abs(y-c);let v;
-    if(type==0)v=Math.floor((dx+dy)/w);
-    else if(type==1)v=Math.floor(Math.max(dx,dy)/w);
-    else if(type==2)v=Math.floor((dx+dy)/w)+Math.floor(Math.max(dx,dy)/w);
-    else if(type==3)v=Math.floor(Math.min(dx,dy)/w)+Math.floor(Math.max(dx,dy)/(w+1));
-    else v=Math.floor((dx+Math.abs(y-c*0.6))/w)+(Math.floor(dx/w)%2);
-    row+=cols[((v%nc)+nc)%nc];}g.push(row);}
-  return g;
-}
+// ---------- pixel art of our menu for the hard levels (13x13 … 27x27), made from the menu photos ----------
+const PIX=[{"pic":["bbbbbbbbbbbbb","bbbbnnnnnbbbb","bbbnyoonnnbbb","bbnnoooyynnbb","bnnyoyyyyynnb","bnnoyyyyyynnb","bnnooyyyyonnb","bnnyoyyyyynnb","bnnoyyonyonnb","bbnnyyoonnnbb","bbbnnnnnnnbbb","bbbbnnnnnbbbb","bbbbbbbbbbbbb"],"name":["فرايز شرمبيات","Shrimpiyat Fries"]},{"pic":["llllllllllllll","llllllllllllll","llllllonllllll","lllyyooooyylll","llyoooooooooll","llyooooooonnll","llyoooooonnnll","llyoooooonnnll","llyooooonnnnll","llyooooonnnnll","llyoooooonnnll","llyoooooonnnll","lllooonnnnnnll","llllllllllllll"],"name":["عصير مانجو","Mango Juice"]},{"pic":["bbbbbbbbbbbbbbb","bbbbbbbbbbbbbbb","bbbbbnnnnnbbbbb","bbbbnnnnnnbbbbb","bbbbnnnnnnnbbbb","bbbbnnnnnnnnbbb","bbbbnnnnnnnbbbb","bbbbgkggggkbbbb","bbbbgkkkkkkbbbb","bbbbbkkkkkkbbbb","bbbbbkkkkkgbbbb","bbbbbkkkkkgbbbb","bbbbbgkkkkbbbbb","bbbbbbkkkbbbbbb","bbbbbbbbbbbbbbb"],"name":["بطاطس كرنكل","Crinkle Fries"]},{"pic":["yyyyyyyyyyyyyyyy","yyyyynknkknyyyyy","yyynkgnonnkknyyy","yynnnnoooonkknyy","yyknnnooooonkkyy","ynnnnnoooooonkny","ygnnnnnnnooookky","yknnnnnnnnnoonky","ygnnnnnnnnnnonky","ygnnnnnnnnnyynky","ynknnnnnnnnnokny","yykknnnnnonnnkyy","yynkknnnooonnnyy","yyynkkgkgnkknyyy","yyyyynkkkknyyyyy","yyyyyyyyyyyyyyyy"],"name":["نودلز شرمبيات","Shrimpiyat Noodles"]},{"pic":["bbbbbbbbbbbbbbbbb","bbbbbbbbccclbbbbb","bbbbbbccccccllbbb","bbbbbccccccccclbb","bbbblccccccccccbb","bbbblccccccccccbb","bbbbbccccccccccbb","bbbbblccbblccccbb","bbbllbbbbblccccbb","bblllbbbbbccclbbb","bbllllllclcccbbbb","bbllcllcclllbbbbb","bbbbbbbbbbbbbbbbb","bbbbbllbbbbbbbbbb","bbbbbccbbcccbbbbb","bbbbbccbbbcbbbbbb","bbbbbbbbbbbbbbbbb"],"name":["شعار شرمبيات","Shrimpiyat Logo"]},{"pic":["llllllllllllllllll","llllllgggkggllllll","llllnkkgngkkkgllll","lllggkgnggkkkkglll","llggnnngggyyykkgll","llkggnnngyyyynkkll","lggkggnngyyyygkkgl","lggkknynkknngkkkgl","lgkkgyyyyggngkkkgl","lgkknyyyyyyyykkkgl","lgkkyyyyyyyyykkkgl","lgkknyyyyyyyynkkgl","llkkkknykyyyykkkll","llgkkkkkknynkkkgll","lllgkkkkkkkkkkglll","llllgkkkkkkkkgllll","llllllgkkkkgllllll","llllllllllllllllll"],"name":["تاكوس","Tacos"]},{"pic":["bbbbbbbbbbbbbbbbbbb","bbbbbbbgkkkggbbbbbb","bbbbbgkkkkkkkkbbbbb","bbbbkknoyyynnkkbbbb","bbbkkoyyoooyyykkbbb","bbkkyyyooooooookkbb","bbknynnnonnoooonkgb","bgkyonnnnnnnooookgb","bkkyoonnnnnnnoookkb","bkkoooonnnnnnnonnkb","bkkoooonnynnnonnggb","bgknoonnnnynooonggb","bgknnnnnnnnoonnnggb","bbkknnnnnnnoonnggbb","bbbkknnnnoooongggbb","bbbbkknnoooongggbbb","bbbbbkkknggggggbbbb","bbbbbbgggggggbbbbbb","bbbbbbbbbbbbbbbbbbb"],"name":["أرز شرمبيات","Shrimpiyat Rice"]},{"pic":["bbbbbbbbbbbbbbbbbbbb","bbbbbbbbgggggbbbbbbb","bbbbbgkkkkkkkkgbbbbb","bbbbgkkgnnnnnkkkbbbb","bbbgkgnpppppppnkkbbb","bbgkgnppppppppcnkgbb","bbkknppppppppppcgkbb","bgkgnppppppppppppkgb","bgknppppcppppppppkgb","bgknppppppppppppcgkb","bkknppppppppppppcgkb","bgknppppppppppppcggb","bgknpppppppppppppkgb","bbkkppppppppppppnkbb","bbgkgpppppppppppkgbb","bbbkkgppppppppnkkbbb","bbbbkkknppppngkkbbbb","bbbbbgkkkkkkkkgbbbbb","bbbbbbbggggggbbbbbbb","bbbbbbbbbbbbbbbbbbbb"],"name":["صوص طحينة","Tahini Sauce"]},{"pic":["yyyyyyyyyyyyyyyyyyyyy","yyyyyyyyngkgnnyyyyyyy","yyyyyygkkkkkkkknyyyyy","yyyynkkkgggngkkknyyyy","yyynkkknnonnoynkknyyy","yyykknnnooonooynkknyy","yygknooroonnooyynkkyy","yykknoonnnnnooonokkny","ynkgnonnnnnooooonkkny","ygknornnnnoooooynnkgy","ygkorrnnnoooooonnnkky","ygknronnnnnnoooonnkgy","ynknnnnnnnnoooooonkny","ynkkooonnnnnoooonkkny","yykknooonnnnnooonkkyy","yynkknnnnnnnnoonkknyy","yyynkkknnonnnogkknyyy","yyyynkkkkkgnnnkknyyyy","yyyyynkkkkkknnknyyyyy","yyyyyyynnkkgnnyyyyyyy","yyyyyyyyyyyyyyyyyyyyy"],"name":["شريمب آند تشيبس","Shrimp & Chips"]},{"pic":["llllllllllllllllllllll","llllllllllllllllllllll","lllllnoooooonnnlllllll","llllkoooooooonnnllllll","lllgkooonnnoonnnnnllll","llvkknnnnnnnnnnnyoylll","llkknnnnnnnnnnnoyyolll","lvknnnnnnnnnnnnoyyylll","lgknnnnnnnnnnnoyyynlll","lgknnnnnnnnnnyyyyyynll","lgkknnnnnnnnnyyyyyooll","lgkkkkknnnnnoyyyooooll","lgkkkkknnnoyynnoooooll","llkkkknyyyyyynooooooll","llgkknoyyyyyooooooonll","lllkknyoyyyyooooooonll","lllgkkgoyyyyoooooynlll","llllgkknyyynoonnnnglll","lllllgkgnnyoonngkkllll","lllllllgkknkkkkkvlllll","lllllllllvgggvllllllll","llllllllllllllllllllll"],"name":["فيش آند تشيبس","Fish & Chips"]},{"pic":["lllllllllllllllllllllll","llllllllvggggglllllllll","llllllgkkkkngkkkvllllll","lllllkkkkkkyynkkkglllll","llllkkknnonnyyonkkgllll","lllgkknoooooyyoonkkglll","llvkkgnnooooooooogkklll","llkkknnnnyooooooookkgll","llkkknnnnyooooooyynkkll","lgkkknnonnoooooyyynkkvl","lgkkgnoooooooooyyyokkgl","lgkknnoooyoooooyyyynkgl","lgkknnooyyyooooyyyynkgl","lvkknnooyyoooooyyyynkvl","llkknnoooooooooyyyokkll","llgkknoooooooooyyynkkll","lllkkknooooyyyyyyykkvll","lllgkkknooyyyyyyygkglll","llllgkkkoooyyyonkkgllll","lllllgkkkggnnnkkkglllll","llllllvgkkkkkkkkvllllll","lllllllllvgggglllllllll","lllllllllllllllllllllll"],"name":["صوص جيريان","Jeryan Sauce"]},{"pic":["bbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbggggbbbbbbbbbb","bbbbbbbgkkkkkkkkgbbbbbbb","bbbbbbkkkkkkkkkkkkbbbbbb","bbbbbkkkkgnyykkkkkkbbbbb","bbbbkkkkyccccnkkkkkkbbbb","bbbkkkkknccccnkggggkkbbb","bbgkkkkkgcccyyyyycngkgbb","bbkkkgngknyyyyyyyyyvggbb","bgkknccyngyyyyyyyyyvvggb","bgkkyyyyyyyyyyyyyyyvvggb","bgkkyyyyyyncnnyynnnvvggb","bgkknyyyynnyknnnnnnvvngb","bgkkkyyycnnggnnnnnnvvngb","bbkkkknnnkggnnnnnnnvvvbb","bbkkkkkkkgggnnnnnnnvvvbb","bbgkkkgggggggnnnnnngngbb","bbbkkgggggggggnnnngggbbb","bbbbggggggggggggggggbbbb","bbbbbvggvggggggggkkbbbbb","bbbbbbcyvvggggkkkkbbbbbb","bbbbbbbbvvgggkkkgbbbbbbb","bbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbbbbbbbbb"],"name":["راب","Wrap"]},{"pic":["ppppppppppppppppppppppppp","ppppppppppnnnnnpppppppppp","ppppppppgkkknkkkknppppppp","ppppppnkgggkkkogkkkpppppp","pppppgkkpnyrknnngkkkppppp","ppppgkknnnnnnnnnngkkkpppp","pppnkkronnnnnnnnnnkkkgppp","pppknnnrrnnnnnnnnnnkkknpp","ppgknnorrggknnnnnnnnkkgpp","ppkknnrrrnknnnnnnnnnkkgpp","ppkknnnknnnnnnnrknnnkkgnp","pnnnnnnnnnnnnnrrrgnnkkgnp","pnnnnnnnnnnnnnrrkkkkkkgnp","pnnnnnnnnnnnnnkkkkkkkkgnp","pnkknnnnnnnnnkkkkkkkkkgnp","ppkknnnnrrnnnggkknkkkngpp","ppgkknnnrrnnnnnknnkkkggpp","ppnkknnnkknnnngkkooongnpp","pppkkknnkgnnnkkkkknnngppp","ppppkkkkgnnkknookkkngpppp","pppppkkkkkkkkkonkgggppppp","ppppppkkkkkkkkkggggpppppp","pppppppnkkkkkkkggnppppppp","ppppppppppnngnnpppppppppp","ppppppppppppppppppppppppp"],"name":["سلطة جرجير","Arugula Salad"]},{"pic":["bbbbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbllllbbbbbbbbbbb","bbbbbbbbbbllppplbbbbbbbbbb","bbbbbbbbbblpppplbbbbbbbbbb","bbbbbbbbbblpppplbbbbbbbbbb","bbbbbbbbbblppppnbbbbbbbbbb","bbbbbllpppnnnnnnnnnllbbbbb","bbbbnprrrrrrrrrrrrrrrnbbbb","bbbbnrrrrrrrrrrrrrrrrnbbbb","bbbbnrrrrrrrrrrkkkkrrnbbbb","bbbbnrrrrrrrkkkkkkkkrnbbbb","bbbbnrrrrrrrkkkkkkkkrnbbbb","bbbbnrrrrrrrkkkkkkkkrnbbbb","bbbbnrrrrrrrrkkkkkkkrnbbbb","bbbbnrrrrrrrrkkkkkkkrnbbbb","bbbbnrrrrrrrkkkkkkkkrnbbbb","bbbbnrrrrrrrrkkkkkkkrnbbbb","bbbbnrrrrrrrrrrrrrrrrnbbbb","bbbbnrrrrrrrrrrrrrrrrnbbbb","bbbbnrrrrrrrrrrrrrrrnnbbbb","bbbbnrrrrrrrrrrrrrrrnnbbbb","bbbbnrrrrrrrrrrrrrnnnnbbbb","bbbbnrrrrrrrrrrrrrnnnnbbbb","bbbbbrrrrrrrrrrrrrrrrgbbbb","bbbbbbgggggbbbbggggggbbbbb","bbbbbbbbbbbbbbbbbbbbbbbbbb"],"name":["عصير فراولة","Strawberry Juice"]},{"pic":["ooooooooooooooooooooooooooo","ooooooooooonnnnnooooooooooo","oooooooongkkkkkkkknoooooooo","ooooooogkkkkkkkkkkkknoooooo","ooooonkkkkkggnnnggkkknooooo","oooonkkkkgnpppppppnkkknoooo","ooookkkknppppppppppnkkknooo","ooogkkknypppppppppppgkkkooo","oonkkkpppppccccpcppppgkknoo","oogkkgppccccccppppppppgkkoo","ookkknpcccccccppppppppnkkoo","onkkkppccccccccpppppppnkkno","onkknpccccpppccpppppppngkno","onkknccccccpppppppppppngkno","onkkppccccccppppppppppnggno","onkknppccccpppppppppppgggno","ookknpppccpppppppppppnggkno","ookkkpppppppppppppppnnggkoo","oonkknpppppppppppppnnnggnoo","oookkkppppppppppppnnnggkooo","ooonkkgppppppppppnnnggknooo","oooonkkgnppppppppnnggknoooo","ooooonkkknnnpppppkkgknooooo","oooooonkkkkkggggkkkknoooooo","oooooooonkkkkkkkkknoooooooo","ooooooooooonnnnnooooooooooo","ooooooooooooooooooooooooooo"],"name":["سلطة كول سلو","Coleslaw"]}];
 // ---------- levels ----------
 const LEVELS=[];
 for(let i=0;i<3;i++)LEVELS.push({pic:ICONS[i],slots:5,cols:i==0?2:3,sizes:[5,6,8,10],hidden:0,seed:11+i,name:NAMES[i]});
-for(let i=0;i<15;i++){const S=13+i;LEVELS.push({pic:mosaic(S,Math.min(7,4+Math.floor(i/3)),100+i*7,i%5),slots:i<5?5:i<10?4:3,cols:i<4?3:4,sizes:[10,12,15,20,25].map(v=>v+Math.floor(i*1.2)),hidden:i<3?0:Math.min(.45,.12+i*.025),seed:200+i,name:['سدو','Sadu']});}
+for(let i=0;i<15;i++){LEVELS.push({pic:PIX[i].pic,slots:i<5?5:i<10?4:3,cols:i<4?3:4,sizes:[10,12,15,20,25].map(v=>v+Math.floor(i*1.2)),hidden:i<3?0:Math.min(.45,.12+i*.025),seed:200+i,name:PIX[i].name});}
 
 // ---------- grid helpers ----------
 function mk(pic){const H=pic.length,W=pic[0].length,cells=[],dist=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){cells.push(pic[y][x]);dist.push(Math.min(x,y,W-1-x,H-1-y));}return{W,H,cells,dist};}
@@ -203,7 +198,7 @@ function colPos(ci,d){return{x:LY.qx+ci*(LY.qs+16),y:LY.qy+d*(LY.qs*0.74)};}
 // ---------- start ----------
 function start(i){
   lvl=i;const L=LEVELS[i];const b=build(L);G=b.G;cols=b.cols;eaten=new Uint8Array(G.cells.length);res=new Uint8Array(G.cells.length);
-  slots=Array(L.slots).fill(null);ants=[];chips=[];ripples=[];biting={};done=false;stuckT=0;maxUsed=0;shake=0;
+  slots=Array(L.slots).fill(null);ants=[];SPEED=1;ffBtn(false);SHR.enter('game',menu);chips=[];ripples=[];biting={};done=false;stuckT=0;maxUsed=0;shake=0;
   $('lvl').textContent='مرحلة '+(i+1)+' من '+LEVELS.length+(i<3?' · سهلة':' · صعبة');
   $('menu').style.display='none';$('game').classList.add('on');['win','lose'].forEach(k=>$(k).classList.remove('on'));resize();
   if(!running){running=true;last=performance.now();requestAnimationFrame(loop);}
@@ -215,7 +210,7 @@ cv.addEventListener('pointerdown',e=>{
       const k=slots.indexOf(null);if(k<0){flashT=1;shake=.3;sfx.full();if(navigator.vibrate)navigator.vibrate([20,40,20]);return;}
       const b=cols[ci].shift();b.hid=false;if(cols[ci][0])cols[ci][0].hid=false;
       slots[k]={c:b.c,n:b.n,launch:0,fly:0,ft:0,fx:p.x,fy:p.y,sq:0};maxUsed=Math.max(maxUsed,slots.filter(Boolean).length);
-      ripples.push({x,y,t:0});sfx.tap();if(navigator.vibrate)navigator.vibrate(10);return;}
+      ripples.push({x,y,t:0});sfx.tap();ffBtn(true);if(navigator.vibrate)navigator.vibrate(10);return;}
   }
 });
 // ---------- update ----------
@@ -338,21 +333,31 @@ function draw(){
   for(const r of ripples){cx.save();cx.globalAlpha=1-r.t;cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(r.x,r.y,8+r.t*30,0,7);cx.stroke();cx.restore();}
   cx.strokeStyle='rgba(255,255,255,.6)';cx.lineWidth=1.2;for(const b of bubbles){cx.beginPath();cx.arc(b.x%W,b.y,b.r,0,7);cx.stroke();cx.fillStyle='rgba(255,255,255,.5)';cx.beginPath();cx.arc(b.x%W-b.r*.35,b.y-b.r*.35,b.r*.25,0,7);cx.fill();}
 }
-let SPEED=1;function loop(now){const dt0=Math.min(.05,(now-last)/1000);last=now;if($('game').classList.contains('on')){const n=Math.max(1,Math.ceil(SPEED));for(let i=0;i<n;i++)update(dt0*SPEED/n);draw();}requestAnimationFrame(loop);}
+let SPEED=1;function loop(now){const dt0=Math.min(.05,(now-last)/1000);last=now;if(!$('game').classList.contains('on')||document.hidden){running=false;return;}const n=Math.max(1,Math.ceil(SPEED));for(let i=0;i<n;i++)update(dt0*SPEED/n);draw();requestAnimationFrame(loop);}
+// 2x speed once the boxes are out (the shrimp swim slowly on purpose; this is for when you're just waiting)
+function ffBtn(show){const b=$('ff');b.style.display=show?'':'none';b.textContent=SPEED>1?'×2':'⏩';b.style.background=SPEED>1?'#F7D35C':'';}
+$('ff').onclick=()=>{SPEED=SPEED>1?1:2;ffBtn(true);};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('game').classList.contains('on')&&!running){running=true;last=performance.now();requestAnimationFrame(loop);}});
 function win(){
   if(!prog.d.includes(lvl))prog.d.push(lvl);prog.u=Math.max(prog.u,lvl+1);saveP();
   const L=LEVELS[lvl];const st=maxUsed<=L.slots-2?3:maxUsed<=L.slots-1?2:1;prog.s[lvl]=Math.max(prog.s[lvl]||0,st);saveP();
   $('stars').innerHTML=[1,2,3].map(k=>'<i class="'+(k<=st?'on':'')+'">★</i>').join('');
   $('wt').textContent=lvl==LEVELS.length-1?'خلّصت الـ18! 👑':['نظّفتها!','ولا حبة باقية','الشرمب شبع','مرتّب يا شيخ'][lvl%4];
   const rem=LEVELS.length-1-lvl;$('wp').textContent=lvl==2?'هذي كانت السهلة… الحين يبدأ الجد 😈':(lvl<3||rem==0?'':rem==1?'باقي مرحلة وحدة':rem==2?'باقي مرحلتين':rem<=10?'باقي '+rem+' مراحل':'باقي '+rem+' مرحلة');
-  $('next').style.display=lvl<LEVELS.length-1?'':'none';$('win').classList.add('on');
+  if(lvl>=3)$('wp').textContent=(L.name?'الصورة: '+L.name[0]+(($('wp').textContent)?' · ':''):'')+$('wp').textContent;
+  lastWin={st,L};$('next').style.display=lvl<LEVELS.length-1?'':'none';$('win').classList.add('on');SHR.nudge();SHR.track('ants_win');
 }
-function menu(){$('game').classList.remove('on');$('menu').style.display='';['win','lose'].forEach(i=>$(i).classList.remove('on'));
+function menu(){SHR.leave('game');$('game').classList.remove('on');heroGo();$('menu').style.display='';['win','lose'].forEach(i=>$(i).classList.remove('on'));
   const nx=Math.min(prog.u,LEVELS.length-1);$('play').innerHTML='العب المرحلة '+(nx+1)+'<small>PLAY</small>';$('play').onclick=()=>start(nx);
   $('grid').innerHTML=LEVELS.map((L,i)=>'<button class="lv'+(i>=3?' hard':'')+(prog.d.includes(i)?' done':'')+(i>prog.u?' lock':'')+'" data-i="'+i+'">'+(i>prog.u?'🔒':(i+1))+'<small>'+(prog.s[i]?'★'.repeat(prog.s[i]):(i<3?'سهلة':'صعبة'))+'</small></button>').join('');}
 // animated hero shrimp on the menu
-(function hero(){const c=$('hero'),g=c.getContext('2d');function f(now){if($('menu').style.display!='none'){const t=now/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,180);
-  const sv=cx;cx=g;try{shrimp(150+Math.sin(t*.8)*20,95+Math.sin(t*1.6)*6,Math.sin(t*.8+1.57)*.15,6,'#F08A3C',t*8,1,0);}finally{cx=sv;}}requestAnimationFrame(f);}requestAnimationFrame(f);})();
+let heroOn=false;function heroGo(){if(!heroOn){heroOn=true;requestAnimationFrame(heroF);}}
+let heroF;(function hero(){const c=$('hero'),g=c.getContext('2d');heroF=function f(now){if($('menu').style.display=='none'||document.hidden){heroOn=false;return;}{const t=now/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,300,180);
+  const sv=cx;cx=g;try{shrimp(150+Math.sin(t*.8)*20,95+Math.sin(t*1.6)*6,Math.sin(t*.8+1.57)*.15,6,'#F08A3C',t*8,1,0);}finally{cx=sv;}}requestAnimationFrame(f);};})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('menu').style.display!='none')heroGo();});
+let lastWin=null;$('share').onclick=()=>{if(!lastWin)return;const L=lastWin.L;const pc=document.createElement('canvas');const S=L.pic.length;pc.width=pc.height=S;const g=pc.getContext('2d');for(let y=0;y<S;y++)for(let x=0;x<S;x++){g.fillStyle=PAL[L.pic[y][x]];g.fillRect(x,y,1,1);}
+  const big=document.createElement('canvas');big.width=big.height=980;const b=big.getContext('2d');b.imageSmoothingEnabled=false;b.fillStyle='#1CABB0';b.fillRect(0,0,980,980);b.drawImage(pc,120,80,740,740);
+  SHR.shareCard({game:'شرمب البحر',en:'SHRIMP SEA',big:(lvl+1)+'/18',unit:'مرحلة · LEVEL',line:'★'.repeat(lastWin.st)+(L.name?' · '+L.name[0]:''),sub:'نظّفتها كلها بدون ما أعلق',img:big,file:'shrimpiyat-shrimp-sea.png',text:'خلّصت مرحلة '+(lvl+1)+' في شرمب البحر 🦐 shrimpiyat-sa.github.io/games'});};
 $('snd').onclick=()=>{SND=!SND;SAFE.rawSet('shr_snd',SND?'1':'0');sndBtn();if(SND)sfx.tap();};sndBtn();document.body.classList.add('sea');
 $('grid').onclick=e=>{const b=e.target.closest('.lv');if(b)start(+b.dataset.i);};
 $('next').onclick=()=>{$('win').classList.remove('on');start(lvl+1);};

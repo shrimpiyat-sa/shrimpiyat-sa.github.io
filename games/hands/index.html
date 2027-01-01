@@ -5,11 +5,19 @@
 <link rel="icon" href="/logo.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>شيل يدك! · شرمبيات</title>
+<meta property="og:title" content="شيل يدك! · ألعاب شرمبيات">
+<meta property="og:description" content="احرس بوكس الشرمب من أيادي خويانك. كم ضربة تقدر؟">
+<meta property="og:image" content="https://shrimpiyat-sa.github.io/games/og.jpg">
+<meta property="og:url" content="https://shrimpiyat-sa.github.io/games/hands/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="احرس بوكس الشرمب من أيادي خويانك. كم ضربة تقدر؟">
 <meta name="theme-color" content="#141414">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/NotoSansArabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts.css">
 <link rel="stylesheet" href="../common.css">
 <script src="../nozoom.js"></script>
+<script src="../shared.js"></script>
 <style>
 html,body{height:100%;overflow:hidden;background:#141414}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
@@ -37,6 +45,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .hands span{background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
 .rank{text-align:start;margin:10px 0 0;padding:0;list-style:none}
 .rank li{display:flex;justify-content:space-between;background:var(--card);border-radius:12px;padding:8px 12px;margin:5px 0;font-weight:800}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 0}
+.names input{font:700 15px "Noto Sans Arabic";border:2px solid var(--ink);border-radius:12px;padding:7px 10px;background:#fff;color:var(--ink);text-align:center;width:100%;-webkit-user-select:text;user-select:text}
+.sess{font-size:12px;color:var(--mute);margin-top:6px}
+#demo{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 14px);z-index:8;background:#141414;color:var(--bg);border-radius:18px;padding:12px 14px;text-align:center;display:none;max-width:440px;margin:0 auto}
+#demo.on{display:block}
+#demo b{display:block;font-size:18px}#demo small{display:block;font:600 11px Poppins;opacity:.7;margin-top:2px}
+#demo button{margin-top:8px;background:var(--yel);color:var(--ink);border-radius:999px;padding:7px 18px;font-weight:800}
+#tapf{position:fixed;z-index:7;font-size:44px;pointer-events:none;display:none;transform:translate(-30%,-10%)}
 .hide{display:none!important}
 .sm{font-size:13px;color:var(--mute)}
 </style>
@@ -45,6 +61,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 <div id="rot"><div style="font-size:44px">📱↻</div>لف جوالك عشان تلعب<span style="font:600 12px Poppins;opacity:.7">ROTATE YOUR PHONE</span></div>
 
 <canvas id="c"></canvas>
+<div id="demo"><b id="dmt">اضغط على اليد قبل توصل للبوكس</b><small id="dme">TAP THE HAND BEFORE IT REACHES THE BOX</small><button id="dskip">فهمت، يلا 👊</button></div>
+<div id="tapf">👆</div>
 <div class="hudt hide" id="hud">
   <div class="score"><div class="v" id="sv">0</div><div class="l">ضربات · SWATS</div></div>
   <div class="order" id="ord"><b>O</b><b>R</b><b>D</b><b>E</b><b>R</b></div>
@@ -72,6 +90,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
   <h2 class="h">خويك ضدك</h2><div class="en sm">PASS THE PHONE</div>
   <p>كم واحد على الطاولة؟ كل واحد يلعب جولة، والأعلى ياخذ التاج.</p>
   <div class="seg" id="seg"></div>
+  <div class="names" id="names"></div>
   <div class="stack"><button class="btn" id="passgo">يلا<small>GO</small></button><button class="btn o" id="passno">رجوع<small>BACK</small></button></div>
 </div></div>
 
@@ -183,7 +202,7 @@ function handPos(h){
 function toast(a,b,ms){const t=$('toast');t.innerHTML=a+(b?'<small>'+b+'</small>':'');t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms||1100);}
 function setOrder(){const bs=$('ord').children;for(let i=0;i<5;i++)bs[i].classList.toggle('on',i<S.combo);$('ord').classList.toggle('full',S.combo>=5);}
 function start(){
-  S=newState();running=true;paused=false;last=performance.now();
+  S=newState();running=true;paused=false;last=performance.now();SHR.enter('game',()=>$('quit').onclick());SHR.track('hands_start');
   ['start','over','turn','paused','passset'].forEach(i=>$(i).classList.remove('on'));
   $('hud').classList.remove('hide');$('food').classList.add('on');$('sv').textContent='0';setOrder();
   toast('شرمبك في خطر… احرسه','Your shrimp is in danger. Guard it.',1400);
@@ -341,7 +360,7 @@ function idle(){S=newState();S.shrimp=10;draw();}
 let pass=null; // {n, i, scores:[]}
 function titleFor(sc){let t=TITLES[0];for(const x of TITLES)if(sc>=x[0])t=x;return t;}
 function end(){
-  if(!running)return;running=false;$('hud').classList.add('hide');$('food').classList.remove('on');
+  if(!running)return;running=false;SHR.leave('game');$('hud').classList.add('hide');$('food').classList.remove('on');
   const sc=S.score,t=titleFor(sc);
   const best=+SAFE.raw('shr_hands_best')||0;if(sc>best)SAFE.rawSet('shr_hands_best',sc);
   const top=Object.entries(S.stolenBy).sort((a,b)=>b[1]-a[1])[0];
@@ -350,52 +369,58 @@ function end(){
   $('ob').innerHTML=(top?'أكثر يد سرقتك: <b>'+TYPES[top[0]].ar+'</b><br>':'')+(sc>best?'🔥 رقم جديد لك!':'أفضل نتيجة لك: <b class="en">'+Math.max(best,sc)+'</b>');
   lastResult={sc,t,top:top?TYPES[top[0]]:null};
   if(pass){pass.scores.push(sc);pass.i++;
-    if(pass.i<pass.n){$('turnt').textContent='دور اللاعب '+(pass.i+1);$('turne').textContent='PLAYER '+(pass.i+1)+' · اللاعب '+pass.i+' جاب '+sc;$('turn').classList.add('on');return;}
+    if(pass.i<pass.n){$('turnt').textContent='دور '+pname(pass.i);$('turne').textContent=pname(pass.i-1)+' جاب '+sc+' · PLAYER '+(pass.i+1);$('turn').classList.add('on');return;}
     const order=pass.scores.map((s,i)=>[i,s]).sort((a,b)=>b[1]-a[1]);
-    $('orank').innerHTML=order.map(([i,s],k)=>'<li><span>'+(s==order[0][1]?'👑 ':'')+'اللاعب '+(i+1)+(k==order.length-1&&order.length>1&&s<order[0][1]?' · أبطأ يد 🐢':'')+'</span><span class="en">'+s+'</span></li>').join('');
-    $('orank').classList.remove('hide');$('ol').textContent='👑 حارس الطاولة: اللاعب '+(order[0][0]+1);$('os').textContent=order[0][1];
-    $('ot').textContent='خويك ضدك · انتهت';$('ote').textContent='PASS THE PHONE RESULTS';$('ob').textContent='';
+    const esc=t=>t.replace(/[<>&"]/g,'');$('orank').innerHTML=order.map(([i,s],k)=>'<li><span>'+(s==order[0][1]?'👑 ':'')+esc(pname(i))+(k==order.length-1&&order.length>1&&s<order[0][1]?' · أبطأ يد 🐢':'')+'</span><span class="en">'+s+'</span></li>').join('');
+    // running tally for this visit (who won the most rounds at this table)
+    let tally={};try{tally=JSON.parse(sessionStorage.getItem('shr_htally')||'{}')}catch(e){}order.filter(([i,s])=>s==order[0][1]).forEach(([i])=>{const n=pname(i);tally[n]=(tally[n]||0)+1;});try{sessionStorage.setItem('shr_htally',JSON.stringify(tally))}catch(e){}
+    const tl=Object.entries(tally).sort((a,b)=>b[1]-a[1]);lastResult.pass={winner:pname(order[0][0]),top:order[0][1],order:order.map(([i,s])=>[pname(i),s])};
+    $('orank').classList.remove('hide');$('ol').textContent='👑 حارس الطاولة: '+pname(order[0][0]);$('os').textContent=order[0][1];
+    $('ot').textContent='خويك ضدك · انتهت';$('ote').textContent='PASS THE PHONE RESULTS';$('ob').innerHTML=tl.length>1||tl[0][1]>1?'<div class="sess">جولات اليوم: '+tl.map(([n,w])=>esc(n)+' '+w).join(' · ')+'</div>':'';
   }else $('orank').classList.add('hide');
-  $('over').classList.add('on');
+  $('over').classList.add('on');SHR.nudge();
 }
 let lastResult=null;
-$('solo').onclick=()=>{pass=null;start();};
+$('solo').onclick=()=>{pass=null;firstRun(start);};
 $('passb').onclick=()=>{$('start').classList.remove('on');$('passset').classList.add('on');};
 let pn=2;$('seg').innerHTML=[2,3,4,5,6].map(n=>'<button data-n="'+n+'" class="'+(n==2?'on':'')+'">'+n+'</button>').join('');
-$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;pn=+b.dataset.n;[...$('seg').children].forEach(x=>x.classList.toggle('on',x==b));};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;pn=+b.dataset.n;[...$('seg').children].forEach(x=>x.classList.toggle('on',x==b));names();};
+const savedNames=(()=>{try{return JSON.parse(sessionStorage.getItem('shr_hn')||'[]')}catch(e){return[]}})();
+function names(){const cur=[...$('names').querySelectorAll('input')].map(i=>i.value);$('names').innerHTML=Array.from({length:pn},(_,i)=>'<input maxlength="12" placeholder="اللاعب '+(i+1)+'" value="'+String(cur[i]??savedNames[i]??'').replace(/["<>&]/g,'')+'">').join('');}
+names();
+function pname(i){return(pass&&pass.names[i])||('اللاعب '+(i+1));}
 $('passno').onclick=()=>{$('passset').classList.remove('on');$('start').classList.add('on');};
-$('passgo').onclick=()=>{pass={n:pn,i:0,scores:[]};$('passset').classList.remove('on');$('turnt').textContent='دور اللاعب 1';$('turne').textContent='PLAYER 1';$('turn').classList.add('on');};
-$('turngo').onclick=()=>{$('turn').classList.remove('on');start();};
-$('again').onclick=()=>{if(pass){pass={n:pass.n,i:0,scores:[]};$('over').classList.remove('on');$('turnt').textContent='دور اللاعب 1';$('turne').textContent='PLAYER 1';$('turn').classList.add('on');}else start();};
+$('passgo').onclick=()=>{const nm=[...$('names').querySelectorAll('input')].map(i=>i.value.trim().slice(0,12));try{sessionStorage.setItem('shr_hn',JSON.stringify(nm))}catch(e){}
+  pass={n:pn,i:0,scores:[],names:nm};$('passset').classList.remove('on');$('turnt').textContent='دور '+pname(0);$('turne').textContent='PLAYER 1';$('turn').classList.add('on');};
+$('turngo').onclick=()=>{$('turn').classList.remove('on');firstRun(start);};
+$('again').onclick=()=>{if(pass){pass={n:pass.n,i:0,scores:[],names:pass.names};$('over').classList.remove('on');$('turnt').textContent='دور '+pname(0);$('turne').textContent='PLAYER 1';$('turn').classList.add('on');}else start();};
 $('home').onclick=()=>{$('over').classList.remove('on');$('start').classList.add('on');idle();};
 $('pause').onclick=()=>{paused=true;$('paused').classList.add('on');};
 $('resume').onclick=()=>{paused=false;last=performance.now();$('paused').classList.remove('on');};
-$('quit').onclick=()=>{running=false;paused=false;$('paused').classList.remove('on');$('hud').classList.add('hide');$('food').classList.remove('on');$('start').classList.add('on');idle();};
+$('quit').onclick=()=>{SHR.leave('game');running=false;paused=false;$('paused').classList.remove('on');$('hud').classList.add('hide');$('food').classList.remove('on');$('start').classList.add('on');idle();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused){paused=true;$('paused').classList.add('on');}});
 let foodT=0;$('food').onclick=()=>{if(Date.now()-foodT>2500){foodT=Date.now();const f=$('food'),o=f.textContent;f.textContent='اضغط مرة ثانية للتأكيد · TAP AGAIN';setTimeout(()=>{f.textContent=o;},2500);return;}running=false;$('hud').classList.add('hide');$('food').classList.remove('on');['paused','over','turn'].forEach(i=>$(i).classList.remove('on'));$('arrived').classList.add('on');};
 $('arrback').onclick=()=>location.href='../index.html';
 
 // ---------- share card ----------
-$('share').onclick=async()=>{
-  if(!lastResult)return;const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
-  g.fillStyle='#FFF6D9';g.fillRect(0,0,1080,1920);
-  if(bg.naturalWidth){const s=Math.max(1080/bg.naturalWidth,1000/bg.naturalHeight);g.drawImage(bg,(1080-bg.naturalWidth*s)/2,0,bg.naturalWidth*s,bg.naturalHeight*s);}
-  const gr=g.createLinearGradient(0,700,0,1020);gr.addColorStop(0,'rgba(255,246,217,0)');gr.addColorStop(1,'#FFF6D9');g.fillStyle=gr;g.fillRect(0,700,1080,320);
-  g.fillStyle='#FFF6D9';g.fillRect(0,1010,1080,910);
-  if(logo.complete){const lw=420,lh=lw*logo.height/logo.width;g.drawImage(logo,540-lw/2,1020,lw,lh);}
-  g.textAlign='center';g.fillStyle='#141414';g.direction='rtl';
-  g.font='900 60px "Noto Sans Arabic"';g.fillText('شيل يدك!',540,1290);
-  g.font='800 230px Poppins';g.fillText(lastResult.sc,540,1530);
-  g.font='700 40px "Noto Sans Arabic"';g.fillStyle='#5d564a';g.fillText('ضربة · SWATS',540,1590);
-  g.fillStyle='#141414';g.font='900 64px "Noto Sans Arabic"';g.fillText('لقبي: '+lastResult.t[1],540,1700);
-  g.font='600 36px Poppins';g.fillStyle='#5d564a';g.fillText(lastResult.t[2],540,1752);
-  if(lastResult.top){g.font='700 34px "Noto Sans Arabic"';g.fillText('أكثر يد سرقتني: '+lastResult.top.ar,540,1815);}
-  g.font='700 30px Poppins';g.fillStyle='#141414';g.fillText('shrimpiyat-sa.github.io/games',540,1880);
-  c.toBlob(async b=>{const f=new File([b],'shrimpiyat-hands-off.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'جرب تطلع أعلى مني في شيل يدك! 🍤'});}catch(e){}}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();}
-  },'image/png');
-};
+$('share').onclick=()=>{if(!lastResult)return;const P=lastResult.pass;
+  if(P)SHR.shareCard({game:'شيل يدك! · خويك ضدك',en:'HANDS OFF · PASS THE PHONE',big:P.top,unit:'ضربة · SWATS',line:'👑 حارس الطاولة: '+P.winner,sub:P.order.slice(1,4).map(([n,s])=>n+' '+s).join(' · '),img:bg,file:'shrimpiyat-hands-off.png',text:'👑 '+P.winner+' حارس الطاولة في شيل يدك! 🍤 shrimpiyat-sa.github.io/games'});
+  else SHR.shareCard({game:'شيل يدك!',en:'HANDS OFF!',big:lastResult.sc,unit:'ضربة · SWATS',line:'لقبي: '+lastResult.t[1],sub:lastResult.top?'أكثر يد سرقتني: '+lastResult.top.ar:lastResult.t[2],img:bg,file:'shrimpiyat-hands-off.png',text:'جرب تطلع أعلى مني في شيل يدك! 🍤 shrimpiyat-sa.github.io/games'});};
+// ---------- 8-second how-to on the first game: a ghost hand reaches, a finger taps it; then the sauce guy (don't tap) ----------
+function firstRun(go){if(SAFE.raw('shr_hands_demo')){go();return;}SAFE.rawSet('shr_hands_demo','1');
+  ['start','turn'].forEach(i=>$(i).classList.remove('on'));$('demo').classList.add('on');S=newState();S.rnd=rng(5);
+  const mk=(type,fromLeft)=>{const T=TYPES[type];return{type,T,ox:fromLeft?-60:W+60,oy:L.tableY+(H-L.tableY)*.35,tx:L.boxX+(fromLeft?-1:1)*L.bw*.15,ty:L.boxY,p:0,reach:2,state:'in',fakeAt:-1,fakeT:0,scale:(Math.min(W,H*0.6)/350)*T.size,carry:null,hitT:0};};
+  let t=0,lastT=performance.now(),stage=0,over=false;const tf=$('tapf');
+  const finish=()=>{if(over)return;over=true;$('demo').classList.remove('on');tf.style.display='none';go();};$('dskip').onclick=finish;
+  (function f(now){if(over)return;const dt=Math.min(.05,(now-lastT)/1000);lastT=now;t+=dt;
+    if(stage==0&&t>.3){S.hands=[mk('khawi',true)];stage=1;}
+    if(stage==1){const h=S.hands[0];if(h.state=='in')h.p=Math.min(.62,h.p+dt*.5);const hp=handPos(h);tf.style.display='block';tf.style.left=(hp.x)+'px';tf.style.top=(hp.y+10)+'px';
+      if(h.p>=.62&&h.state=='in'){h.state='leave';h.hitT=.3;pop(hp.x,hp.y-40,'طاخ!');}if(h.state=='leave'){h.p-=dt/.3;h.hitT=Math.max(0,h.hitT-dt);if(h.p<=-.05){S.hands=[];stage=2;t=0;tf.style.display='none';}}}
+    if(stage==2&&t>.4){$('dmt').textContent='إلا أبو صوص! جاي يعطيك صوص… لا تضربه';$('dme').textContent="DON'T TAP THE SAUCE GUY";S.hands=[mk('sauce',false)];stage=3;}
+    if(stage==3){const h=S.hands[0];if(h.state=='in'){h.p+=dt*.55;if(h.p>=1){h.p=1;h.state='leave';S.sauceOnTable=1;pop(h.tx,h.ty-30,'+3 صوص');}}else{h.p-=dt/.6;if(h.p<=-.05){S.hands=[];stage=4;t=0;}}}
+    if(stage==4&&t>1.2){$('dmt').textContent='5 ضربات ورا بعض = ORDER، والبوكس يتسكّر';$('dme').textContent='5 IN A ROW LOCKS THE BOX';}
+    if(stage==4&&t>3.4){finish();return;}
+    S.pops.forEach(p=>{p.life-=dt;p.y-=40*dt});S.pops=S.pops.filter(p=>p.life>0);draw();requestAnimationFrame(f);})(performance.now());}
 resize();
 Promise.all([bg,shrimpImg].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{idle();});
 idle();

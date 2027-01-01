@@ -5,11 +5,19 @@
 <link rel="icon" href="/logo.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ألعاب شرمبيات · Shrimpiyat Games</title>
+<meta property="og:title" content="ألعاب شرمبيات">
+<meta property="og:description" content="5 ألعاب تلعبها وأنت تنتظر طلبك في شرمبيات، العلا.">
+<meta property="og:image" content="https://shrimpiyat-sa.github.io/games/og.jpg">
+<meta property="og:url" content="https://shrimpiyat-sa.github.io/games/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="5 ألعاب تلعبها وأنت تنتظر طلبك في شرمبيات، العلا.">
 <meta name="theme-color" content="#FFF6D9">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/NotoSansArabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="common.css">
 <script src="nozoom.js"></script>
+<script src="shared.js"></script>
 <style>
 body{min-height:100vh;padding-bottom:30px}
 header{text-align:center;padding:28px 18px 8px}
@@ -26,6 +34,9 @@ header p{margin:10px auto 0;max-width:320px;color:var(--mute);font-size:15px}
 .g p{margin:4px 0 0;font-size:13.5px;color:var(--mute);line-height:1.5}
 .g.soon{opacity:.55;box-shadow:none;border-style:dashed;pointer-events:none}
 .n{font-family:Poppins;font-weight:800;font-size:12px;background:var(--yel);border-radius:999px;padding:2px 9px;margin-inline-start:6px;vertical-align:middle}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:11px;font-weight:800;background:rgba(20,20,20,.08);border-radius:999px;padding:2px 9px}
+.pr:empty{display:none}.pr{font-size:11px;font-weight:800;background:var(--tq);color:#fff;border-radius:999px;padding:2px 9px}
 footer{text-align:center;color:var(--mute);font-size:12px;margin-top:10px}
 footer a{color:inherit}
 </style>
@@ -38,31 +49,46 @@ footer a{color:inherit}
 </header>
 <div class="list">
   <a class="g" href="hands/index.html">
-    <div class="ic" style="background-image:url(hands/img/v2.webp)"></div>
+    <div class="ic" style="background-image:url(img/hands.webp)"></div>
     <div><h3 class="h">شيل يدك! <span class="n">1</span></h3><div class="en">HANDS OFF!</div>
-    <p>بوكسك مليان شرمب، وأيادي خويانك تمد. اضربها قبل توصل.</p></div>
+    <p>بوكسك مليان شرمب، وأيادي خويانك تمد. اضربها قبل توصل.</p>
+    <div class="meta"><span class="tag">سريعة · دقيقة · مع خويانك</span><span class="pr" id="pr-hands"></span></div></div>
   </a>
   <a class="g" href="diff/index.html">
-    <div class="ic" style="background-image:url(diff/img/d01a.jpg)"></div>
+    <div class="ic" style="background-image:url(img/diff.webp)"></div>
     <div><h3 class="h">جد الفرق <span class="n">2</span></h3><div class="en">SPOT THE DIFFERENCE</div>
-    <p>10 مراحل من داخل المطعم. أول 3 سهلة… والباقي لا تحلم.</p></div>
+    <p>10 مراحل من داخل المطعم. أول 3 سهلة… والباقي لا تحلم.</p>
+    <div class="meta"><span class="tag">عيون · دقيقتين</span><span class="pr" id="pr-diff"></span></div></div>
   </a>
   <a class="g" href="ants/index.html">
-    <div class="ic" style="background-image:url(ants/thumb.png)"></div>
+    <div class="ic" style="background-image:url(img/ants.webp)"></div>
     <div><h3 class="h">شرمب البحر <span class="n">3</span></h3><div class="en">SHRIMP SEA</div>
-    <p>18 مرحلة. رتّب العلب صح عشان الشرمب يشيل الصورة كلها لبيته… ولا تعلق.</p></div>
+    <p>18 مرحلة. رتّب العلب صح عشان الشرمب يشيل الصورة كلها لبيته… ولا تعلق.</p>
+    <div class="meta"><span class="tag">تفكير · 3 دقايق</span><span class="pr" id="pr-ants"></span></div></div>
   </a>
   <a class="g" href="puzzle/index.html">
-    <div class="ic" style="background-image:url(puzzle/thumb.jpg)"></div>
+    <div class="ic" style="background-image:url(img/puzzle.webp)"></div>
     <div><h3 class="h">بازل المنيو <span class="n">4</span></h3><div class="en">MENU PUZZLE</div>
-    <p>ركّب صور أصنافنا قطعة قطعة. سهل، متوسط، أو صعب.</p></div>
+    <p>ركّب صور أصنافنا قطعة قطعة. سهل، متوسط، أو صعب.</p>
+    <div class="meta"><span class="tag">رايقة · 3 إلى 5 دقايق</span><span class="pr" id="pr-puzzle"></span></div></div>
   </a>
   <a class="g" href="shrimpdoku/index.html">
-    <div class="ic" style="background-image:url(shrimpdoku/thumb.png)"></div>
+    <div class="ic" style="background-image:url(img/shrimpdoku.webp)"></div>
     <div><h3 class="h">شرمبدوكو <span class="n">5</span></h3><div class="en">SHRIMPDOKU</div>
-    <p>15 مرحلة. شرمبة وحدة في كل صف وعمود ولون… وما تتلامس.</p></div>
+    <p>15 مرحلة. شرمبة وحدة في كل صف وعمود ولون… وما تتلامس.</p>
+    <div class="meta"><span class="tag">تفكير · 5 دقايق</span><span class="pr" id="pr-shrimpdoku"></span></div></div>
   </a>
 </div>
 <footer><a href="../index.html">المنيو · Menu</a></footer>
+<script>
+{const G=(k,d)=>SAFE.get(k,d),set=(id,t)=>{const e=document.getElementById(id);if(e&&t)e.textContent=t;};
+const st=n=>n?' · '+n+'⭐':'';const sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+(b&&b.s!=null?b.s:b)||0),0);
+const hb=+SAFE.raw('shr_hands_best')||0;if(hb)set('pr-hands','أفضل نتيجة لك: '+hb);
+const d=G('shr_diff',{});const dn=Object.keys(d).length;if(dn)set('pr-diff',dn>=10?'خلّصتها كلها'+st(sum(d)):'كمّل من مرحلة '+([...Array(10)].findIndex((_,i)=>!d['d'+String(i+1).padStart(2,'0')])+1)+' · خلّصت '+dn+' من 10');
+const a=G('shr_ants',{});const an=(a.d||[]).length;if(an)set('pr-ants',an>=18?'خلّصتها كلها'+st(sum(a.s)):'كمّل من مرحلة '+(Math.min(a.u||0,17)+1)+' · خلّصت '+an+' من 18');
+const p=(G('shr_puz2',{}).s)||{};const pd=new Set(Object.keys(p).map(k=>k.split('_')[0])).size;if(pd)set('pr-puzzle','ركّبت '+pd+' من 12 صنف'+st(sum(p)));
+const k=G('shr_doku',{});const kn=Object.keys(k.s||{}).length;if(kn)set('pr-shrimpdoku',kn>=15?'خلّصتها كلها'+st(sum(k.s)):'كمّل من مرحلة '+(Math.min(k.u||0,14)+1)+' · خلّصت '+kn+' من 15');
+SHR.nudge();}
+</script>
 </body>
 </html>

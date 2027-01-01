@@ -453,6 +453,8 @@ $('#item').addEventListener('touchend',e=>{ if(sx===null) return; const dx=e.cha
   if(Math.abs(dx)>60 && !e.target.closest('.rail')) step((dx>0)===(lang==='ar')?1:-1); });
 
 applyLang(); document.body.classList.add('home');
+// deep link from the games (e.g. index.html#m1 opens that dish)
+{const h=decodeURIComponent(location.hash.slice(1));if(byId[h])openItem(h);}
 }
 </script>
 </body>
