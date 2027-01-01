@@ -202,7 +202,7 @@ function colPos(ci,d){return{x:LY.qx+ci*(LY.qs+16),y:LY.qy+d*(LY.qs*0.74)};}
 function start(i){
   lvl=i;const L=LEVELS[i];const b=build(L);G=b.G;cols=b.cols;eaten=new Uint8Array(G.cells.length);res=new Uint8Array(G.cells.length);
   slots=Array(L.slots).fill(null);ants=[];chips=[];ripples=[];biting={};done=false;stuckT=0;maxUsed=0;shake=0;
-  $('lvl').textContent=(i+1)+' / '+LEVELS.length+(i<3?' · سهلة':' · صعبة');
+  $('lvl').textContent='مرحلة '+(i+1)+' من '+LEVELS.length+(i<3?' · سهلة':' · صعبة');
   $('menu').style.display='none';$('game').classList.add('on');['win','lose'].forEach(k=>$(k).classList.remove('on'));resize();
   if(!running){running=true;last=performance.now();requestAnimationFrame(loop);}
 }

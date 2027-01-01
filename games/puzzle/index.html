@@ -155,7 +155,7 @@ function draw(dt){
   for(const f of fx){f.t+=dt;if(f.t<0)continue;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.g)f.vy+=320*dt;cx.save();cx.globalAlpha=Math.max(0,1-f.t/(f.g?1.6:.45));cx.fillStyle=f.c||'#fff';cx.translate(f.x,f.y);cx.rotate(f.t*7);cx.fillRect(-4,-2,8,f.g?4:8);cx.restore();}
   fx=fx.filter(f=>f.t<(f.g?1.6:.45));
   // progress
-  const okN=pieces.filter(p=>p.ok).length;cx.fillStyle='#141414';cx.font='800 13px Poppins';cx.textAlign='center';cx.fillText(okN+' / '+N*N,W/2,LY.by+LY.B+24);
+  const okN=pieces.filter(p=>p.ok).length;cx.fillStyle='#141414';cx.font='800 13px Poppins';cx.textAlign='center';cx.fillStyle='rgba(255,246,217,.92)';rr(W/2-34,LY.by+LY.B+12,68,20,10);cx.fill();cx.fillStyle='#141414';cx.fillText(okN+' / '+N*N,W/2,LY.by+LY.B+26);
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if($('game').classList.contains('on')&&img&&pieces.length){draw(dt);if(!done){const s=Math.floor((now-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}}requestAnimationFrame(loop);}
 function win(){const L=LEVELS[lvl];const par=N*N*6;const st=elapsed<=par?3:elapsed<=par*2?2:1;const key=lvl+'_'+dif;prog.s[key]=Math.max(prog.s[key]||0,st);saveP();
