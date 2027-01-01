@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ألعاب شرمبيات · Shrimpiyat Games</title>
+<meta name="theme-color" content="#FFF6D9">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{min-height:100vh;padding-bottom:30px}
+header{text-align:center;padding:28px 18px 8px}
+header img{width:170px}
+header h1{margin:14px 0 0;font-size:30px}
+header .en{color:var(--mute);font-size:13px;margin-top:2px}
+header p{margin:10px auto 0;max-width:320px;color:var(--mute);font-size:15px}
+.list{display:flex;flex-direction:column;gap:14px;padding:18px;max-width:460px;margin:0 auto}
+.g{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:24px;padding:14px;text-decoration:none;color:inherit;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .1s}
+.g:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.g .ic{width:84px;height:84px;border-radius:18px;flex:none;background:var(--ink) center/cover;display:grid;place-items:center;font-size:40px;overflow:hidden}
+.g h3{margin:0;font-size:21px}
+.g .en{font-size:12px;color:var(--mute)}
+.g p{margin:4px 0 0;font-size:13.5px;color:var(--mute);line-height:1.5}
+.g.soon{opacity:.55;box-shadow:none;border-style:dashed;pointer-events:none}
+.n{font-family:Poppins;font-weight:800;font-size:12px;background:var(--yel);border-radius:999px;padding:2px 9px;margin-inline-start:6px;vertical-align:middle}
+footer{text-align:center;color:var(--mute);font-size:12px;margin-top:10px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <img src="../logo.png" alt="شرمبيات">
+  <h1 class="h">طلبك يتجهز… العب لين يوصل</h1>
+  <div class="en">YOUR ORDER'S COOKING. PLAY TILL IT LANDS.</div>
+</header>
+<div class="list">
+  <a class="g" href="hands/">
+    <div class="ic" style="background-image:url(hands/img/v2.webp)"></div>
+    <div><h3 class="h">شيل يدك! <span class="n">1</span></h3><div class="en">HANDS OFF!</div>
+    <p>بوكسك مليان شرمب، وأيادي خويانك تمد. اضربها قبل توصل.</p></div>
+  </a>
+  <a class="g" href="diff/">
+    <div class="ic" style="background-image:url(diff/img/d01a.jpg)"></div>
+    <div><h3 class="h">جد الفرق <span class="n">2</span></h3><div class="en">SPOT THE DIFFERENCE</div>
+    <p>10 مراحل من داخل المطعم. أول 3 سهلة… والباقي لا تحلم.</p></div>
+  </a>
+  <a class="g soon">
+    <div class="ic">🔒</div>
+    <div><h3 class="h">اللعبة الثالثة <span class="n">3</span></h3><div class="en">COMING SOON</div>
+    <p>قريب. ترقّبوها.</p></div>
+  </a>
+</div>
+<footer><a href="../">المنيو · Menu</a></footer>
+</body>
+</html>
