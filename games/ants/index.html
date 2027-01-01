@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>نمل شرمبيات · شرمبيات</title>
-<meta name="theme-color" content="#FFF6D9">
+<title>شرمب البحر · شرمبيات</title>
+<meta name="theme-color" content="#0E5F7A">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700&family=Noto+Sans+Arabic:wght@400;600;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
@@ -21,7 +21,8 @@ html,body{height:100%}
 .lv.hard{background:#F6C9B8}
 .lv.done{background:var(--tq);color:#fff}
 .lv.lock{opacity:.35;pointer-events:none;box-shadow:none}
-#game{display:none;position:fixed;inset:0;background:var(--bg)}
+#game{display:none;position:fixed;inset:0;background:#0E5F7A}
+#game .top .back,#game .pill{background:rgba(255,255,255,.92);color:var(--ink)}
 #game.on{display:block}
 #gc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #game .top{position:absolute;top:0;left:0;right:0;padding-top:calc(env(safe-area-inset-top) + 8px);z-index:3}
@@ -30,8 +31,8 @@ html,body{height:100%}
 <body>
 <section id="menu">
   <div class="top"><a class="back" href="../index.html">→</a><span></span></div>
-  <div class="head"><h1 class="h">نمل شرمبيات</h1><div class="en">SHRIMPIYAT ANTS</div>
-  <p>اضغط على علبة من تحت، ويطلع منها نمل ياكل لونها من الصورة.<br>عندك <b>5 أماكن انتظار</b> بس. رتّب صح… ولا تعلق.</p></div>
+  <div class="head"><h1 class="h">شرمب البحر</h1><div class="en">SHRIMP SEA</div>
+  <p>اضغط على علبة، ويطلع منها شرمب بلونها يسبح ويآكل نفس اللون من الصورة، من تحت لفوق.<br>أماكن الانتظار محدودة. رتّب صح… ولا تعلق.</p></div>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -51,7 +52,7 @@ html,body{height:100%}
 </div></div>
 <div class="overlay" id="lose"><div class="sheet">
   <h2 class="h">علقت!</h2><div class="en" style="color:var(--mute);font-size:12px">STUCK</div>
-  <p id="lp">الأماكن امتلت، وولا لون يقدر النمل يوصل له.</p>
+  <p id="lp">الأماكن امتلت، وولا لون يقدر الشرمب يوصل له.</p>
   <div class="stack"><button class="btn" id="again">عيدها<small>TRY AGAIN</small></button><button class="btn o" id="tomenu2">كل المراحل<small>ALL LEVELS</small></button></div>
 </div></div>
 
@@ -93,8 +94,9 @@ for(let i=0;i<15;i++){const S=13+i;LEVELS.push({pic:mosaic(S,Math.min(7,4+Math.f
 // ---------- grid helpers ----------
 function mk(pic){const H=pic.length,W=pic[0].length,cells=[],dist=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){cells.push(pic[y][x]);dist.push(Math.min(x,y,W-1-x,H-1-y));}return{W,H,cells,dist};}
 function exposed(G,i,eaten){const W=G.W,H=G.H,x=i%W,y=(i-x)/W;
-  return x==0||y==0||x==W-1||y==H-1||eaten[i-1]||eaten[i+1]||eaten[i-W]||eaten[i+W];}
-function nextCell(G,c,eaten,res){let best=-1,bd=1e9;for(let i=0;i<G.cells.length;i++){if(eaten[i]||res&&res[i]||G.cells[i]!=c)continue;if(!exposed(G,i,eaten))continue;if(G.dist[i]<bd){bd=G.dist[i];best=i;}}return best;}
+  return y==H-1||(x>0&&eaten[i-1])||(x<W-1&&eaten[i+1])||(y>0&&eaten[i-W])||(y<H-1&&eaten[i+W]);}
+// nearest first: lowest row (closest to the water), then closest to where the shrimp comes from
+function nextCell(G,c,eaten,res,fx){if(fx==null)fx=(G.W-1)/2;let best=-1,bd=1e9;for(let i=0;i<G.cells.length;i++){if(eaten[i]||res&&res[i]||G.cells[i]!=c)continue;if(!exposed(G,i,eaten))continue;const x=i%G.W,y=(i-x)/G.W;const d=(G.H-1-y)*1000+Math.abs(x-fx);if(d<bd){bd=d;best=i;}}return best;}
 // build a solvable queue by actually peeling the picture
 function build(L){
   const G=mk(L.pic),R=rng(L.seed),eaten=new Uint8Array(G.cells.length);let left=G.cells.length;const seq=[];
@@ -135,6 +137,8 @@ function start(i){
   if(!running){running=true;last=performance.now();requestAnimationFrame(loop);}
 }
 function cellRect(i){const s=LY.B/Math.max(G.W,G.H);const x=i%G.W,y=(i-x)/G.W;const ox=LY.bx+(LY.B-s*G.W)/2,oy=LY.by+(LY.B-s*G.H)/2;return{x:ox+x*s,y:oy+y*s,s};}
+function gridX(px){const s=LY.B/Math.max(G.W,G.H);const ox=LY.bx+(LY.B-s*G.W)/2;return Math.max(0,Math.min(G.W-1,(px-ox)/s-.5));}
+let bubbles=Array.from({length:22},()=>({x:Math.random()*800,y:Math.random()*900,r:1.5+Math.random()*4,v:14+Math.random()*26,p:Math.random()*6})),crumbs=[];
 function slotPos(k){return{x:LY.sx+k*(LY.ss+LY.gap),y:LY.sy};}
 function colPos(ci,d){return{x:LY.qx+ci*(LY.qs+14),y:LY.qy+d*(LY.qs*0.74)};}
 cv.addEventListener('pointerdown',e=>{
@@ -151,10 +155,13 @@ function update(dt){
   flashT=Math.max(0,flashT-dt*1.5);
   // launch ants
   slots.forEach((s,k)=>{if(!s)return;s.pop=Math.max(0,s.pop-dt*4);s.launch-=dt;
-    if(s.n>0&&s.launch<=0){const j=nextCell(G,s.c,eaten,res);if(j>=0){res[j]=1;s.n--;s.fly++;const p=slotPos(k);const r=cellRect(j);
-      ants.push({x:p.x+LY.ss/2,y:p.y+4,tx:r.x+r.s/2,ty:r.y+r.s/2,j,s,t:0,d:Math.hypot(r.x-p.x,r.y-p.y)});s.launch=0.07;}}
+    if(s.n>0&&s.launch<=0){const p=slotPos(k);const j=nextCell(G,s.c,eaten,res);if(j>=0){res[j]=1;s.n--;s.fly++;const r=cellRect(j);
+      const x0=p.x+LY.ss/2,y0=p.y+4,x2=r.x+r.s/2,y2=r.y+r.s/2,y1=LY.by+LY.B+14;
+      const d=Math.abs(y0-y1)+Math.hypot(x2-x0,y2-y1);ants.push({x0,y0,x2,y2,y1,j,s,t:0,d,ph:Math.random()*6});s.launch=0.16;}}
   });
-  for(const a of ants){a.t+=dt*900/a.d;if(a.t>=1){eaten[a.j]=1;a.s.fly--;a.gone=true;}}
+  for(const a of ants){a.t+=dt*230/a.d;if(a.t>=1){eaten[a.j]=1;a.s.fly--;a.gone=true;crumbs.push({x:a.x2,y:a.y2,t:0,c:G.cells[a.j]});}}
+  for(const b of bubbles){b.y-=b.v*dt;b.x+=Math.sin(b.y/30+b.p)*.3;if(b.y<-10){b.y=H+10;b.x=Math.random()*W;}}
+  for(const c of crumbs)c.t+=dt*2.5;crumbs=crumbs.filter(c=>c.t<1);
   ants=ants.filter(a=>!a.gone);
   slots.forEach((s,k)=>{if(s&&s.n<=0&&s.fly<=0)slots[k]=null;});
   // win / lose
@@ -179,34 +186,60 @@ function box(x,y,s,c,n,hid,alpha){
   cx.font='800 '+Math.round(s*.4)+'px Poppins';cx.fillText(hid?'?':n,x+s/2,y+s*.54);
   cx.restore();
 }
-function ant(x,y,ang,sc){cx.save();cx.translate(x,y);cx.rotate(ang);cx.scale(sc,sc);cx.strokeStyle='#141414';cx.lineWidth=1.3;
-  for(const k of[-4,0,4]){cx.beginPath();cx.moveTo(k,0);cx.lineTo(k-2,-6);cx.moveTo(k,0);cx.lineTo(k-2,6);cx.stroke();}
-  cx.fillStyle='#141414';cx.beginPath();cx.ellipse(-6,0,4.2,3.2,0,0,7);cx.ellipse(0,0,2.6,2.2,0,0,7);cx.ellipse(5,0,3,2.8,0,0,7);cx.fill();
-  cx.beginPath();cx.moveTo(7,-1);cx.lineTo(10,-4);cx.moveTo(7,1);cx.lineTo(10,4);cx.stroke();cx.restore();}
+function shrimp(x,y,ang,sc,col,ph){cx.save();cx.translate(x,y);cx.rotate(ang);cx.scale(sc,sc);
+  const w=Math.sin(ph)*.35;cx.lineJoin='round';cx.strokeStyle='#141414';cx.lineWidth=1.4;
+  // antennae
+  cx.beginPath();cx.moveTo(8,-1);cx.quadraticCurveTo(14,-6+w*4,19,-3);cx.moveTo(8,1);cx.quadraticCurveTo(14,6-w*4,19,4);cx.stroke();
+  // legs
+  for(const k of[-2,1,4]){cx.beginPath();cx.moveTo(k,2.5);cx.lineTo(k-1+w*2,6.5);cx.stroke();}
+  // tail fan
+  cx.save();cx.translate(-9,0);cx.rotate(w);cx.fillStyle=shade(col,.8);cx.beginPath();cx.moveTo(0,0);cx.lineTo(-7,-5);cx.lineTo(-5.5,0);cx.lineTo(-7,5);cx.closePath();cx.fill();cx.stroke();cx.restore();
+  // body segments
+  cx.fillStyle=col;const seg=[[-7,3.2],[-3.5,4],[0.5,4.6],[5,4.4]];
+  for(const[k,r]of seg){cx.beginPath();cx.ellipse(k,0,r*.95,r,0,0,7);cx.fill();cx.stroke();}
+  cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.ellipse(1,-1.8,5,1.2,0,0,7);cx.fill();
+  cx.fillStyle='#141414';cx.beginPath();cx.arc(7,-2,1.2,0,7);cx.fill();
+  cx.restore();}
 function draw(){
-  cx.fillStyle='#FFF6D9';cx.fillRect(0,0,W,H);
-  // wooden tray around the picture (like the real tables)
-  const p=10;cx.fillStyle='#C8914F';rr(LY.bx-p,LY.by-p,LY.B+2*p,LY.B+2*p,18);cx.fill();cx.strokeStyle='#141414';cx.lineWidth=2.5;cx.stroke();
-  cx.fillStyle='#2b2521';rr(LY.bx-2,LY.by-2,LY.B+4,LY.B+4,8);cx.fill();
+  // sea
+  const sg=cx.createLinearGradient(0,0,0,H);sg.addColorStop(0,'#0E5F7A');sg.addColorStop(.55,'#1496A3');sg.addColorStop(1,'#1CABB0');cx.fillStyle=sg;cx.fillRect(0,0,W,H);
+  const tt=performance.now()/1000;cx.save();cx.globalAlpha=.07;cx.fillStyle='#fff';
+  for(let k=0;k<5;k++){const x=((k*W/4)+Math.sin(tt*.3+k)*40);cx.beginPath();cx.moveTo(x,0);cx.lineTo(x+60,0);cx.lineTo(x-80,H);cx.lineTo(x-160,H);cx.closePath();cx.fill();}cx.restore();
+  // sand + seaweed
+  const sandY=LY.sy-14;cx.fillStyle='#E9C98E';cx.beginPath();cx.moveTo(0,H);cx.lineTo(0,sandY+10);
+  for(let x=0;x<=W;x+=20)cx.lineTo(x,sandY+Math.sin(x/45)*6);cx.lineTo(W,H);cx.closePath();cx.fill();
+  cx.fillStyle='rgba(168,117,63,.18)';for(let k=0;k<40;k++){const x=(k*97)%W,y=sandY+20+((k*53)%Math.max(1,H-sandY-20));cx.beginPath();cx.arc(x,y,1.6,0,7);cx.fill();}
+  cx.strokeStyle='#3A5B56';cx.lineWidth=5;cx.lineCap='round';
+  for(const[x0,h]of[[14,70],[26,50],[W-18,80],[W-32,55]]){cx.beginPath();cx.moveTo(x0,sandY+8);for(let y=0;y<=h;y+=8)cx.lineTo(x0+Math.sin(tt*1.5+y/12+x0)*5,sandY+8-y);cx.stroke();}
+  // bubbles
+  cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.2;for(const b of bubbles){cx.beginPath();cx.arc(b.x%W,b.y,b.r,0,7);cx.stroke();}
+  // coral-rock frame around the picture
+  const p=10;cx.fillStyle='#F2B48A';rr(LY.bx-p,LY.by-p,LY.B+2*p,LY.B+2*p,18);cx.fill();cx.strokeStyle='#141414';cx.lineWidth=2.5;cx.stroke();
+  cx.fillStyle='#0B4F66';rr(LY.bx-2,LY.by-2,LY.B+4,LY.B+4,8);cx.fill();
   for(let i=0;i<G.cells.length;i++){if(eaten[i])continue;const r=cellRect(i);const c=PAL[G.cells[i]];const g=Math.max(.5,r.s*.08);
     cx.fillStyle=shade(c,.78);cx.fillRect(r.x+g,r.y+g,r.s-2*g,r.s-2*g);
     cx.fillStyle=c;cx.fillRect(r.x+g,r.y+g,r.s-2*g,r.s-2*g-Math.max(1,r.s*.14));
     if(res[i]){cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(r.x+g,r.y+g,r.s-2*g,r.s-2*g);}}
   // slots
-  slots.forEach((s,k)=>{const q=slotPos(k);cx.fillStyle='#EFDFB6';rr(q.x,q.y,LY.ss,LY.ss+5,LY.ss*.2);cx.fill();
+  slots.forEach((s,k)=>{const q=slotPos(k);cx.fillStyle='rgba(255,255,255,.35)';rr(q.x,q.y,LY.ss,LY.ss+5,LY.ss*.2);cx.fill();
     if(s){const z=1+s.pop*.15;const o=LY.ss*(1-z)/2;box(q.x+o,q.y+o,LY.ss*z,s.c,s.n,false);}});
   if(flashT>0){const q=slotPos(0);cx.save();cx.globalAlpha=flashT;cx.strokeStyle='#E0483B';cx.lineWidth=4;rr(q.x-6,q.y-6,LY.ss*slots.length+LY.gap*(slots.length-1)+12,LY.ss+17,14);cx.stroke();
-    cx.fillStyle='#E0483B';cx.font='800 14px "Noto Sans Arabic"';cx.textAlign='center';cx.fillText('الأماكن مليانة! انتظر النمل يخلص',W/2,LY.sy-12);cx.restore();}
+    cx.fillStyle='#fff';cx.font='800 14px "Noto Sans Arabic"';cx.textAlign='center';cx.fillText('الأماكن مليانة! انتظر الشرمب يخلص',W/2,LY.sy-12);cx.restore();}
   // columns
   cols.forEach((col,ci)=>{for(let d=Math.min(col.length,5)-1;d>=0;d--){const q=colPos(ci,d);box(q.x,q.y,LY.qs,col[d].c,col[d].n,d>0&&col[d].hid,d==0?1:Math.max(.25,.85-d*.18));}});
-  // ants
-  for(const a of ants){const t=a.t;const x=a.x+(a.tx-a.x)*t,y=a.y+(a.ty-a.y)*t;ant(x,y,Math.atan2(a.ty-a.y,a.tx-a.x),Math.max(.7,LY.B/520));}
+  // crumbs (little colour bits when a cell is eaten)
+  for(const c of crumbs){cx.save();cx.globalAlpha=1-c.t;cx.fillStyle=PAL[c.c];for(let k=0;k<4;k++){const a=k*1.57+c.t;cx.fillRect(c.x+Math.cos(a)*c.t*10-1.5,c.y+Math.sin(a)*c.t*10-1.5,3,3);}cx.restore();}
+  // shrimp: swim up out of the box to the picture's edge, then to the nearest cell
+  const sc=Math.max(1,Math.min(1.5,LY.B/280));
+  for(const a of ants){const l1=Math.abs(a.y0-a.y1),l2=a.d-l1,dd=a.t*a.d;let x,y,ang;
+    if(dd<l1){x=a.x0+Math.sin(dd/14+a.ph)*3;y=a.y0-dd;ang=-Math.PI/2;}else{const u=(dd-l1)/Math.max(1,l2);x=a.x0+(a.x2-a.x0)*u;y=a.y1+(a.y2-a.y1)*u;ang=Math.atan2(a.y2-a.y1,a.x2-a.x0);}
+    shrimp(x,y,ang,sc,PAL[a.s.c],tt*12+a.ph);}
 }
 let SPEED=1;function loop(now){const dt=Math.min(.05,(now-last)/1000)*SPEED;last=now;if($('game').classList.contains('on')){update(dt);draw();}requestAnimationFrame(loop);}
 function win(){
   if(!prog.d.includes(lvl))prog.d.push(lvl);prog.u=Math.max(prog.u,lvl+1);saveP();
   const L=LEVELS[lvl];
-  $('wt').textContent=lvl==LEVELS.length-1?'خلّصت الـ18! 👑':['نظّفتها!','ولا حبة باقية','النمل يحبك','مرتّب يا شيخ'][lvl%4];
+  $('wt').textContent=lvl==LEVELS.length-1?'خلّصت الـ18! 👑':['نظّفتها!','ولا حبة باقية','الشرمب شبع','مرتّب يا شيخ'][lvl%4];
   $('wp').textContent=lvl==2?'هذي كانت السهلة… الحين يبدأ الجد 😈':(lvl<3?'':'باقي '+(LEVELS.length-1-lvl)+' مراحل');
   $('next').style.display=lvl<LEVELS.length-1?'':'none';$('win').classList.add('on');
 }
